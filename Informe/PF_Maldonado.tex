@@ -1,6 +1,6 @@
 % Informe del proyecto final - formato IEEE a dos columnas (guia, seccion k)
 % Compilar:  pdflatex PF_Maldonado.tex  (dos veces)
-% Renombrar el archivo a PF_Apellido1_Apellido2.pdf para la entrega.
+% El PDF generado, PF_Maldonado.pdf, es el archivo de entrega.
 % Lo que aun no se ha medido o capturado aparece en rojo con \pend{...}: completar antes de entregar.
 \documentclass[conference]{IEEEtran}
 \usepackage[utf8]{inputenc}
@@ -501,6 +501,15 @@ La capa de control del tanque es una placa Heltec WiFi LoRa 32 V3 real, que cump
 \subsubsection{Enlace punto a punto entre el PC y la pasarela}
 La pasarela LoRa se conect\'o al PC con un cable Ethernet directo, sin router ni conmutador: un enlace punto a punto con direccionamiento fijo en la subred \tc{192.168.10.0/24} (Fig.~\ref{fig:enlacepp}). El PC tiene su interfaz Ethernet en \tc{192.168.10.1/24} y la pasarela, en \tc{192.168.10.71}. La pasarela se configur\'o para enviar al servidor \tc{192.168.10.1}, puertos de subida y bajada \tc{1700}; con ese protocolo (UDP, \emph{packet forwarder} de Semtech) env\'ia al PC cada trama de radio recibida y consulta cada pocos segundos si hay mensajes que enviar al nodo, y el PC responde a cada consulta. En el PC, un reenviador (\tc{gw-relay}) recibe el UDP 1700 y lo entrega al \emph{gateway bridge} de ChirpStack, que lo convierte a MQTT para el servidor de red.
 
+La Fig.~\ref{fig:montaje} muestra el montaje real de la planta~2: la pasarela Microchip (n\'ucleo y tarjeta de radio, con su antena) conectada por Ethernet al PC y la Heltec~V3, con su pantalla OLED y su antena, conectada al PC por USB. El PC ejecuta la planta simulada del tanque, ChirpStack y el resto de la pila.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figuras/montaje_planta2.jpg}
+\caption{Montaje de la planta~2: PC con la planta simulada y la pila de software, pasarela LoRa Microchip (izquierda) y nodo Heltec~V3 (derecha).}
+\label{fig:montaje}
+\end{figure}
+
 Se eligi\'o el enlace directo porque deja la pasarela en la misma red que el PC sin depender de la red del laboratorio, y porque elimina variables en el diagn\'ostico: si no llegan tramas a ChirpStack, el fallo es de la pasarela, del cable o del reenviador, y no de la red. El PC conserva su conexi\'on inal\'ambrica para el resto del trabajo. La pasarela se ve en ChirpStack en l\'inea y con \'ultima actividad reciente (Fig.~\ref{fig:lorapasarela}).
 
 \begin{figure*}[!t]
@@ -814,8 +823,8 @@ Tablero (indicador y gr\'afica) & 80,5 & 55 \\
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{figuras/recorte/lora_consola_fcnt23.png}\\[2pt]
-\includegraphics[width=0.75\columnwidth]{figuras/recorte/lora_broker_fcnt23.png}\\[2pt]
-\includegraphics[width=0.7\columnwidth]{figuras/recorte/lora_chirpstack_fcnt23.png}
+\includegraphics[width=\columnwidth]{figuras/recorte/lora_broker_fcnt23.png}\\[2pt]
+\includegraphics[width=\columnwidth]{figuras/recorte/lora_chirpstack_fcnt23.png}
 \caption{Posici\'on B (55~\%), trama \tc{fCnt}~23 (\tc{ts\_nodo}~=~1797478244): consola de la Heltec (arriba), mensaje en el broker (centro) y objeto decodificado en ChirpStack (abajo).}
 \label{fig:loraB}
 \end{figure}
