@@ -1,29 +1,24 @@
-# Sistema — Proyecto final de Redes de Comunicación Industrial
+# Sistema — supervisión integrada de una estación de bombeo y un tanque remoto
 
-Proyecto final de la asignatura Redes de Comunicación Industrial. Estación de bombeo y reserva de agua, sin equipos físicos: la planta
-y el PLC son contenedores Docker, organizados por **niveles de la pirámide CIM**.
+## En qué consiste
 
-```
- Gestión        5_Gestion         Odoo 17 + PostgreSQL            solicitudes de mantenimiento
- Planificación  4_Planificacion   (no implementada: no hay producción por lotes)
- Supervisión    3_Supervision     opcua-py · opcua-explorer · node-red     tablero «Planta»
- Control        2_Control         plc-bombeo (OpenPLC)            lógica de la bomba
- Proceso        1_Proceso         planta-sim                      sensores y actuadores (Modbus)
- Comunicaciones Comunicaciones    ChirpStack + hardware real     camino de radio (LoRaWAN)
-```
+Este directorio contiene todo el sistema del proyecto final de la asignatura Redes de Comunicación Industrial. Reúne dos plantas simuladas, con dos caminos de comunicación distintos, en una sola pirámide CIM (IEC 62264-1): una estación de bombeo que usa Modbus TCP y OPC UA, y un tanque remoto que usa LoRaWAN. Ambos caminos terminan en un tablero de Node-RED y en Odoo, que crea las solicitudes de mantenimiento.
 
-## Flujo de datos
+## Cómo funciona
 
-```
-planta-sim ──Modbus 5020──► plc-bombeo ──Modbus 502──► opcua-py ──OPC UA──► node-red ──JSON-RPC──► odoo
- (esclavo)     (maestro del                (esclavo hacia arriba)                │ ▲
-               Slave Device)                                                     │ └─ MQTT ◄─ ChirpStack ◄─ nodo del tanque
-                                                                                 └──► MQTT planta/*  (broker de ChirpStack, :1884)
-```
+Cada carpeta numerada es un nivel de la pirámide, de abajo hacia arriba:
 
-## Redes y contenedores
+| Carpeta | Nivel | Qué contiene |
+|---|---|---|
+| `1_Proceso` | 0 Campo | Las dos plantas simuladas: la estación de bombeo (contenedor `planta-sim`) y el tanque con temperatura (programa en Python) |
+| `2_Control` | 1 Control | El PLC `plc-bombeo` (OpenPLC) y su programa de la bomba |
+| `Comunicaciones` | 1–2 | El camino LoRaWAN: firmware de la Heltec V3 (control del tanque), decodificador de ChirpStack |
+| `3_Supervision` | 2 Supervisión | Servidor OPC UA (`opcua-py`), su editor y Node-RED (tablero y reglas) |
+| `4_Planificacion` | 3 MES | Sin contenedores: lo cumple la pestaña Gestión de Node-RED |
+| `5_Gestion` | 4 ERP | Odoo 17 con la aplicación Mantenimiento |
+| `0_Dashboard` | — | Panel local que muestra la arquitectura y el estado de los componentes |
 
-Red Docker `planta-net` (172.28.0.0/24), la crea `1_Proceso`; las demás capas se unen a ella (`external: true`).
+El dato de la planta 1 recorre `planta-sim → plc-bombeo → opcua-py → node-red → odoo` (Modbus TCP, Modbus TCP, OPC UA, JSON-RPC). El de la planta 2 recorre `planta del tanque → Heltec V3 → pasarela → ChirpStack → node-red → odoo` (serie, LoRaWAN, UDP/MQTT, JSON-RPC).
 
 | Capa | Contenedor | IP | Puerto PC → contenedor | Servicio |
 |---|---|---|---|---|
@@ -34,33 +29,38 @@ Red Docker `planta-net` (172.28.0.0/24), la crea `1_Proceso`; las demás capas s
 | 3 | `node-red` | 172.28.0.52 | 1880 → 1880 | Tablero y reglas R1/R2 |
 | 5 | `odoo` | 172.28.0.60 | 8069 → 8069 | ERP, aplicación Mantenimiento |
 | 5 | `odoo-db` | red interna | — | PostgreSQL 15 |
-| Com. | pila ChirpStack (6 contenedores, proyecto aparte) | red propia | 8081 · 1884 · 1700 | LoRaWAN, broker MQTT |
+| Com. | pila ChirpStack (seis contenedores, proyecto aparte) | red propia | 8081 · 1884 · 1700 | LoRaWAN y broker MQTT |
 
-El PC reenvía `puerto-PC:puerto-contenedor`; entre contenedores se usa IP (o nombre) y el puerto del contenedor.
+Los contenedores se comunican en la red Docker `planta-net` (172.28.0.0/24), que crea `1_Proceso`; las demás capas se unen a ella. Entre contenedores se usa la IP o el nombre y el puerto del contenedor; desde el PC, el puerto publicado.
 
-## Arranque
+## Decisiones y diferencias con la guía
+
+| La guía | Aquí | Motivo |
+|---|---|---|
+| OPC UA en `:4840` | `:4950` | El 4840 del PC lo ocupa el OPC UA Local Discovery Server |
+| ChirpStack en `:8089` | `:8081` | Pila propia |
+| Broker en `192.168.1.50:1883` | `localhost:1884` | Mosquitto de la pila ChirpStack |
+| Bomba «B-101» | `EB-01` | Nombre que pide la guía |
+| Web de OpenPLC en `:8080` | `:8085` | El 8080 del PC está ocupado |
+| PLC y planta físicos | Contenedores y programas | Cambio de alcance del proyecto |
+
+## Requisitos
+
+- Windows 10/11 (o Linux) con Docker Desktop y `docker compose`.
+- Python 3.13 (planta del tanque, dashboard y `odoo_setup.py`).
+- Para la planta 2 completa: una Heltec WiFi LoRa 32 V3, un gateway LoRaWAN en enlace directo con el PC y Arduino CLI. La planta 1 funciona sin hardware.
+- Las contraseñas se definen en archivos `.env` (hay un `.env.example` por capa). No se suben al repositorio.
+
+## Puesta en marcha
 
 ```powershell
-.\levantar_todo.ps1             # levanta todo en orden (1, 2, 3, 5, ChirpStack). LoRaWAN es hardware real: nodo y gateway no se simulan
-py -3.13 5_Gestion\odoo_setup.py   # solo la primera vez (crea la base «banco» y los equipos)
-.\levantar_todo.ps1 -Detener    # detiene todo (stop; conserva red, volúmenes y datos)
+.\levantar_todo.ps1                # levanta las capas en orden (1, 2, 3, 5 y ChirpStack)
+py -3.13 5_Gestion\odoo_setup.py   # solo la primera vez: crea la base «banco» y los equipos
+.\levantar_todo.ps1 -Detener       # detiene todo (conserva red, volúmenes y datos)
 ```
 
-Primera vez en OpenPLC (web http://localhost:8085): Slave Device `planta-sim` (172.28.0.30:5020; DI 0/3,
-Coils 0/2, IR 0/1, HR lectura 0/6, HR escritura 1/1) y subir `2_Control/programa_bomba.st`. Ver `2_Control/README.md`.
-
-## Decisiones y diferencias con la rúbrica (declararlas en el informe)
-
-| Rúbrica | Aquí | Motivo |
-|---|---|---|
-| OPC UA en `:4840` | `:4950` | el 4840 del PC lo ocupa el OPC UA Local Discovery Server |
-| ChirpStack en `:8089` | `:8081` | pila propia ya existente |
-| Broker `192.168.1.50:1883` | `localhost:1884` | mosquitto de la pila ChirpStack |
-| Bomba «B-101» | `EB-01` | nombre que pide la guía |
-| Web de OpenPLC en 8080 | 8085 | el 8080 del PC está ocupado |
-| PLC y planta físicos | contenedores | cambio de alcance del proyecto |
+En OpenPLC (http://localhost:8085), la primera vez hay que registrar el Slave Device `planta-sim` y subir `2_Control/programa_bomba.st` (ver `2_Control/README.md`). La planta 2 se arranca con `1_Proceso/planta-tanque/iniciar_planta_tanque.bat`.
 
 ## Seguridad
 
-Entorno de laboratorio: las contraseñas no están en el repositorio; se definen en archivos `.env` (ver `.env.example`); no exponer fuera de la red del banco.
-
+Entorno de laboratorio: las contraseñas no están en el repositorio y los servicios no deben exponerse fuera de la red del banco. Las claves LoRaWAN (AppKey, NwkSKey, AppSKey) no van a informes, imágenes ni repositorios.
