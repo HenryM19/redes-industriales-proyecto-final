@@ -61,6 +61,6 @@ py -3.13 5_Gestion\odoo_setup.py   # solo la primera vez: crea la base «banco»
 
 En OpenPLC (http://localhost:8085), la primera vez hay que registrar el Slave Device `planta-sim` y subir `2_Control/programa_bomba.st` (ver `2_Control/README.md`). La planta 2 se arranca con `1_Proceso/planta-tanque/iniciar_planta_tanque.bat`.
 
-## Seguridad
+## Alcance y seguridad
 
-Entorno de laboratorio: las contraseñas no están en el repositorio y los servicios no deben exponerse fuera de la red del banco. Las claves LoRaWAN (AppKey, NwkSKey, AppSKey) no van a informes, imágenes ni repositorios.
+Es un trabajo académico: las plantas son simuladas y el gateway y la Heltec V3 se usan solo como material de práctica, no como una red LoRaWAN en producción. Las contraseñas se definen en archivos `.env` y no están en el repositorio; los servicios son de práctica y no deben exponerse a internet. Las claves LoRaWAN (AppKey, NwkSKey, AppSKey) no van a informes, imágenes ni repositorios.

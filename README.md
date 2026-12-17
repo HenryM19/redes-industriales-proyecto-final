@@ -106,7 +106,12 @@ Cada carpeta de `Sistema/` tiene su propio README. Resumen de arquitectura y pue
 | Odoo | 8069 |
 | ChirpStack / MQTT | 8081 / 1884 |
 
-## Seguridad
+## Alcance y seguridad
 
-- No suba nunca `.env`, `credenciales.h`, volcados de ChirpStack, ni capturas con AppKey/NwkSKey/AppSKey (el `.gitignore` los excluye).
-- Los servicios son de laboratorio: no los exponga fuera de la red del banco.
+Este repositorio es un trabajo académico de una asignatura. El sistema se ejecuta en un computador personal, con las plantas simuladas por software; la Heltec V3 y el gateway LoRaWAN se usan solo como material de práctica y no forman parte de una red LoRaWAN en producción. No se usan dispositivos finales ni infraestructura de la universidad.
+
+Por eso las credenciales y los servicios son de práctica y están pensados para una red local de pruebas:
+
+- No suba nunca `.env`, `credenciales.h`, volcados de ChirpStack ni capturas que muestren la AppKey, la NwkSKey o la AppSKey; el `.gitignore` los excluye.
+- Defina sus propias contraseñas en los archivos `.env` y use sus propios identificadores y claves de dispositivo en ChirpStack.
+- No exponga estos servicios a internet.

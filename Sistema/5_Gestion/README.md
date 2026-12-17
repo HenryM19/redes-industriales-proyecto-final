@@ -41,7 +41,7 @@ py -3.13 odoo_setup.py     # crea la base «banco», instala Mantenimiento y cre
 py -3.13 prueba_antirrepeticion.py
 ```
 
-La web está en http://localhost:8069 (base `banco`). Es un entorno de laboratorio: no lo expongas fuera de la red del banco.
+La web está en http://localhost:8069 (base `banco`). Es un entorno de práctica: no lo expongas a internet.
 
 ## Verificado
 
