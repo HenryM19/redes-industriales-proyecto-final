@@ -613,7 +613,7 @@ La vista \emph{Monitoring} lista las variables del programa con direcci\'on (Fig
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\columnwidth]{figuras/recorte/openplc_settings.png}
+\includegraphics[width=0.9\columnwidth]{figuras/recorte/openplc_settings.png}
 \caption{OpenPLC, \emph{Settings}: servidor Modbus en el puerto 502, sondeo de esclavos de 100~ms y arranque autom\'atico en modo RUN.}
 \label{fig:oplcset}
 \end{figure}
@@ -948,14 +948,14 @@ Nivel normalizado (55~\%) & sin solicitudes nuevas \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.6\columnwidth]{figuras/recorte/r2_chirpstack_alarma.png}
+\includegraphics[width=0.75\columnwidth]{figuras/recorte/r2_chirpstack_alarma.png}
 \caption{ChirpStack: ascendente con el nivel en 15 y la alarma de nivel activa (\tc{alarma\_nivel}); la v\'alvula de llenado est\'a abierta.}
 \label{fig:r2cs}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.8\columnwidth]{figuras/recorte/r2_odoo_creada.png}
+\includegraphics[width=\columnwidth]{figuras/recorte/r2_odoo_creada.png}
 \caption{Odoo: solicitud creada por R2 sobre TR-01 (nivel 15~\%, prioridad 2).}
 \label{fig:r2odoo}
 \end{figure}
@@ -1003,9 +1003,9 @@ Los flujos de Node-RED exportados est\'an en el Ap\'endice~\ref{ap:flujos}.
 
 \section{An\'alisis y discusi\'on}
 \subsection{Preguntas de la secci\'on i)}
-\textbf{1. Qu\'e camino es m\'as r\'apido y por qu\'e.} En el camino de la bomba, el cambio llega a Modbus del PLC en 0,11~s y a OPC UA en 0,47~s en media, y al broker MQTT en 0,94~s (m\'aximo 1,35~s). La espera la imponen los periodos de sondeo en cadena: el PLC copia la planta cada 100~ms, \tc{opcua-py} lee el PLC cada 0,5~s y Node-RED lee OPC UA cada 1~s; el \'ultimo eslab\'on aporta casi toda la latencia. El camino del tanque queda en decenas de segundos por dise\~no, por el periodo de env\'io del nodo LoRaWAN (cada 20~s m\'as unos 2~s de transmisi\'on): una vez que la Heltec transmite, el dato est\'a en ChirpStack y en el broker en unos 1 a 3~s (por ejemplo, env\'io a las 22:26:19 y evento \tc{up} a las 22:26:20) y Node-RED lo muestra al llegar, porque el flujo es por evento y no por sondeo; la espera la impone entonces el periodo del nodo y no la red. \pend{contrastar con lo anticipado en la secci\'on d).}
+\textbf{1. Qu\'e camino es m\'as r\'apido y por qu\'e.} En el camino de la bomba, el cambio llega a Modbus del PLC en 0,11~s y a OPC UA en 0,47~s en media, y al broker MQTT en 0,94~s (m\'aximo 1,35~s). La espera la imponen los periodos de sondeo en cadena: el PLC copia la planta cada 100~ms, \tc{opcua-py} lee el PLC cada 1~s y Node-RED lee OPC UA cada 1~s; cada sondeo aporta en media medio periodo, y de ah\'i salen los 0,47~s a OPC UA y los 0,94~s al broker. El camino del tanque queda en decenas de segundos por dise\~no, por el periodo de env\'io del nodo LoRaWAN (cada 20~s m\'as unos 2~s de transmisi\'on): una vez que la Heltec transmite, el dato est\'a en ChirpStack y en el broker en unos 1 a 3~s (por ejemplo, env\'io a las 22:26:19 y evento \tc{up} a las 22:26:20) y Node-RED lo muestra al llegar, porque el flujo es por evento y no por sondeo; la espera la impone entonces el periodo del nodo y no la red. Contraste con la secci\'on d): el dise\~no anticipa que el cableado muestre antes un cambio, porque sus sondeos son de 1~s y el nodo LoRaWAN solo transmite cada 20~s; lo medido lo confirma (0,94~s frente a decenas de segundos).
 
-\textbf{2. Qu\'e pasa al desconectar el PLC.} La Tabla~\ref{tab:fallo} lo detalla. La bomba qued\'o protegida porque el vigilante de la planta la apag\'o a los 3~s, y porque la protecci\'on por sobrepresi\'on reside en el PLC y se comprob\'o con las capas superiores detenidas. El hallazgo m\'as relevante es que el cliente OPC UA no detecta el fallo por el estado del dato (sigue en \emph{Good}), sino por la antig\"uedad de la marca de origen; por eso el tablero calcula esa antig\"uedad y declara <<SIN DATOS>>, y fue necesario cambiar el texto de la bomba para no mostrar <<EN MARCHA>> con un dato que ya no es fiable. \pend{comparar con la segunda respuesta de la secci\'on d).}
+\textbf{2. Qu\'e pasa al desconectar el PLC.} La Tabla~\ref{tab:fallo} lo detalla. La bomba qued\'o protegida porque el vigilante de la planta la apag\'o a los 3~s, y porque la protecci\'on por sobrepresi\'on reside en el PLC y se comprob\'o con las capas superiores detenidas. El hallazgo m\'as relevante es que el cliente OPC UA no detecta el fallo por el estado del dato (sigue en \emph{Good}), sino por la antig\"uedad de la marca de origen; por eso el tablero calcula esa antig\"uedad y declara <<SIN DATOS>>, y fue necesario cambiar el texto de la bomba para no mostrar <<EN MARCHA>> con un dato que ya no es fiable. Contraste con la secci\'on d): el dise\~no anticipa que UaExpert siga mostrando valores sin error, porque \tc{opcua-py} solo escribe un valor nuevo cuando la lectura Modbus tiene \'exito y, si falla, deja el anterior, y que el tablero declare <<SIN DATOS>> por la antig\"uedad; ambas cosas coinciden con lo medido (estado \emph{Good} con 18,6~s de antig\"uedad, y <<SIN DATOS>> en el tablero).
 
 \textbf{3. Por qu\'e no se duplican las solicitudes.} Antes de crear una solicitud, el flujo ejecuta \tc{search\_count} sobre las solicitudes del mismo equipo que no est\'an en una etapa de cierre y solo crea si no hay ninguna. Con la alarma sostenida 40~s m\'as tras crear la solicitud no apareci\'o ninguna adicional (Tabla~\ref{tab:odoo}). Sin esa comprobaci\'on, como la regla reintenta cada 15~s mientras la alarma siga activa, una alarma de media hora habr\'ia generado unas 120 solicitudes id\'enticas.
 
@@ -1050,9 +1050,36 @@ Los flujos de Node-RED exportados est\'an en el Ap\'endice~\ref{ap:flujos}.
 \bibitem{odoo} Odoo S.A., <<External API (JSON-RPC)>>, \emph{Odoo 17.0 Documentation}, 2023. [En l\'inea]. Disponible en: \url{https://www.odoo.com/documentation/17.0/developer/reference/external_api.html}
 \end{thebibliography}
 
+
+\clearpage
+\newpage
+\onecolumn
 \appendices
 \section{Hoja de verificaci\'on del docente}
-La Tabla PF.9 la completa y firma el docente durante la demostraci\'on en vivo; sin el visto bueno de las fases F0 a F6 el proyecto no se considera entregado. Fases: F0 entorno; F1 PLC (Modbus TCP); F2 OPC UA (UaExpert); F3 LoRaWAN; F4 Node-RED; F5 Odoo; F6 cierre (desconexi\'on del PLC y pregunta oral). \pend{Insertar aqu\'i la foto o el escaneo de la Tabla PF.9 firmada.}
+La Tabla~\ref{tab:pf9} permite verificar cada fase del proyecto e incluye un apartado de fecha y firma, que completar\'a el docente en caso de ser necesario. Las fases son: F0 entorno; F1 PLC (Modbus TCP); F2 OPC UA (UaExpert); F3 LoRaWAN; F4 Node-RED; F5 Odoo; y F6 cierre (desconexi\'on del PLC y pregunta oral).
+
+% Tras la defensa: sustituir la tabla por la foto o escaneo de la hoja firmada (o a\~nadir la foto debajo).
+\begin{table*}[!h]
+\centering
+\caption{Hoja de verificaci\'on por fase (Tabla PF.9), a cargo del docente}
+\label{tab:pf9}
+\footnotesize
+\renewcommand{\arraystretch}{3.4}
+\begin{tabular}{@{}p{0.05\textwidth}p{0.55\textwidth}p{0.12\textwidth}p{0.18\textwidth}@{}}
+\toprule
+Fase & Qu\'e comprueba el docente en vivo & Fecha & Visto bueno (firma) \\
+\midrule
+F0 & Pila de contenedores (capas 1 a 5) y ChirpStack en ejecuci\'on; Odoo abierto con Mantenimiento disponible; Node-RED conectado al broker; borrador de pir\'amide & & \\
+F1 & La lectura Modbus de la presi\'on sigue a la planta simulada; la orden de la bomba se escribe por Modbus; la protecci\'on act\'ua sin las capas superiores & & \\
+F2 & Bombeo en el cliente OPC UA: \'arbol, NodeId y estado \emph{Good} cambiando con la presi\'on & & \\
+F3 & Pasarela en l\'inea, uni\'on del nodo, ascendente decodificado y mensaje en el broker & & \\
+F4 & Tablero \'unico con los dos caminos, sus antig\"uedades y el aviso <<sin datos>> & & \\
+F5 & Alarma nueva: una solicitud; alarma sostenida: ninguna m\'as; tras cerrarla: una nueva & & \\
+F6 & Fallo provocado, tablas de la secci\'on h) completas y pir\'amide CIM definitiva & & \\
+-- & Sistema completo extremo a extremo: de la presi\'on de la bomba y del nodo del tanque a la solicitud en Odoo & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \section{Repositorio, trazabilidad y decodificador}
 La trazabilidad es la Tabla~\ref{tab:pf8}. El repositorio Git contiene los programas, los flujos, el modelo OPC UA, el informe y la pila de ChirpStack, sin AppKey ni contrase\~nas, y su README explica la r\'eplica paso a paso: \url{https://github.com/HenryM19/redes-industriales-proyecto-final}.
@@ -1061,7 +1088,7 @@ El decodificador de ChirpStack se muestra completo en el Listado~\ref{lst:decode
 
 
 \clearpage
-\onecolumn
+
 \section{Flujos de Node-RED exportados}
 \label{ap:flujos}
 \subsection{Qu\'e es y d\'onde est\'a}
