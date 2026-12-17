@@ -4,6 +4,9 @@
 
 Es el nivel de control de la planta 1 (nivel 1 de la pirámide CIM): un PLC simulado con OpenPLC, en el contenedor `plc-bombeo`, que vigila la estación de bombeo y decide. Su lógica protege la bomba aunque la red de arriba falle.
 
+![Monitoreo de las variables del programa del PLC en la web de OpenPLC.](img/openplc_monitoring.png)
+*Monitoreo de las variables del programa del PLC en la web de OpenPLC.*
+
 ## Cómo funciona
 
 OpenPLC ejecuta cada 50 ms el programa `programa_bomba.st`, escrito en Texto Estructurado. En cada ciclo:

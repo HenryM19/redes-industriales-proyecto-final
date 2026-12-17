@@ -4,6 +4,12 @@
 
 Este directorio contiene todo el sistema del proyecto final de la asignatura Redes de Comunicación Industrial. Reúne dos plantas simuladas, con dos caminos de comunicación distintos, en una sola pirámide CIM (IEC 62264-1): una estación de bombeo que usa Modbus TCP y OPC UA, y un tanque remoto que usa LoRaWAN. Ambos caminos terminan en un tablero de Node-RED y en Odoo, que crea las solicitudes de mantenimiento.
 
+![Dashboard de la arquitectura: las dos plantas, sus capas y el estado de cada componente.](img/dashboard.png)
+*Dashboard de la arquitectura: las dos plantas, sus capas y el estado de cada componente.*
+
+![Tablero único de Node-RED con los dos sistemas en línea.](img/tablero_dos_sistemas.png)
+*Tablero único de Node-RED con los dos sistemas en línea.*
+
 ## Cómo funciona
 
 Cada carpeta numerada es un nivel de la pirámide, de abajo hacia arriba:

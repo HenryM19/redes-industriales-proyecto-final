@@ -4,6 +4,12 @@
 
 Es el camino de radio de la planta 2: lleva el nivel y la temperatura del tanque TR-01 desde una placa **Heltec V3 real**, que actúa como controlador, hasta Node-RED. Pasa por un **gateway Microchip real** y por un servidor **ChirpStack** propio. Esta carpeta contiene el firmware de la placa y el decodificador que ChirpStack usa para interpretar la trama.
 
+![Gateway LoRaWAN en línea en ChirpStack.](img/lora_pasarelas.png)
+*Gateway LoRaWAN en línea en ChirpStack.*
+
+![Mensaje del ascendente en el broker MQTT.](img/lora_broker_fcnt11.png)
+*Mensaje del ascendente en el broker MQTT.*
+
 ## Cómo funciona
 
 ```

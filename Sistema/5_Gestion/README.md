@@ -4,6 +4,9 @@
 
 Es el nivel de gestión (nivel 4 de la pirámide CIM): Odoo 17 con la aplicación **Mantenimiento**. Guarda los equipos EB-01 (bomba de impulsión) y TR-01 (tanque de reserva) y recibe de Node-RED las solicitudes de mantenimiento correctivo cuando hay una alarma.
 
+![Solicitudes de mantenimiento en Odoo.](img/r2_odoo_cerradas.png)
+*Solicitudes de mantenimiento en Odoo.*
+
 ## Cómo funciona
 
 Node-RED (capa 3) llama a Odoo por JSON-RPC (`http://odoo:8069/jsonrpc`) y aplica una regla por planta:

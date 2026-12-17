@@ -4,6 +4,9 @@
 
 Es la planta simulada del tanque de reserva TR-01 y de la caseta que lo acompaña. Un programa en Python modela el nivel del tanque (sensor LT-01, válvula de llenado XV-01 y consumo) y la temperatura (sensor TT-01 y ventilador FAN-01), y ofrece un panel web para observarla y manipularla. Hace de equipo de campo: no decide nada, solo entrega las lecturas a la Heltec V3 (su controlador) y aplica las órdenes que esta devuelve.
 
+![Panel de la planta del tanque TR-01.](img/planta_tanque.png)
+*Panel de la planta del tanque TR-01.*
+
 ## Cómo funciona
 
 - **Modelo.** Cada variable tiene su propio modo. En *Automático* la planta evoluciona sola: con XV-01 abierta el nivel sube 2,5 puntos porcentuales por segundo y el consumo retira entre 0 y 1,5; la temperatura tiende a la temperatura deseada (entre −5 y 45 °C) y, si el ventilador funciona, la meta baja 5 °C. En *Manual* el operador fija el valor y la lectura cambia al instante, sin efecto del actuador.

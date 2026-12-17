@@ -4,6 +4,12 @@
 
 Es el nivel de supervisión (nivel 2 de la pirámide CIM). Toma los datos de las dos plantas y los ofrece a los clientes de supervisión: un servidor OPC UA con el objeto `Bombeo` de la planta 1, y un tablero único de Node-RED con los dos sistemas, que además aplica las reglas de gestión hacia Odoo.
 
+![Tablero «Planta» de Node-RED con la bomba EB-01 y el tanque TR-01.](img/tablero_dos_sistemas.png)
+*Tablero «Planta» de Node-RED con la bomba EB-01 y el tanque TR-01.*
+
+![Flujo de Supervisión de Node-RED para la bomba.](img/nr_flujo_bombeo.png)
+*Flujo de Supervisión de Node-RED para la bomba.*
+
 ## Cómo funciona
 
 ```

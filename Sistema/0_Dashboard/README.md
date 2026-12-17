@@ -4,6 +4,9 @@
 
 Es un panel local que dibuja la arquitectura del sistema (las plantas EB-01 y TR-01, sus capas, componentes y protocolos) y muestra el estado de cada componente. Sirve para ver de un vistazo qué está en línea antes y durante una demostración. Es solo de lectura: no publica mensajes, no escribe registros y no ejecuta cambios en Docker.
 
+![Dashboard con las dos plantas, sus protocolos y el estado de cada componente.](img/dashboard.png)
+*Dashboard con las dos plantas, sus protocolos y el estado de cada componente.*
+
 ## Cómo funciona
 
 - **Servidor (`app.py`).** Un servidor local sin dependencias externas, que escucha solo en `127.0.0.1:8095`. Cada 3 s, mientras haya una pestaña abierta, comprueba los componentes: pregunta a Docker qué contenedores corren y prueba los puertos publicados en el mismo PC por TCP o HTTP.

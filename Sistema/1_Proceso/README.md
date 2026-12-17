@@ -4,6 +4,12 @@
 
 Esta capa es el equipo de campo del sistema (nivel 0 de la pirámide CIM). Tiene las dos plantas, simuladas por software: la estación de bombeo EB-01 (contenedor `planta-sim`) y el tanque de reserva TR-01 con la temperatura de su caseta (programa en Python, carpeta `planta-tanque`). Ninguna decide nada: solo guardan sensores y actuadores y obedecen al controlador de la capa superior.
 
+![Panel de la planta 1: estación de bombeo EB-01.](img/planta_bombeo.png)
+*Panel de la planta 1: estación de bombeo EB-01.*
+
+![Panel de la planta 2: tanque TR-01 y temperatura del sitio.](img/planta_tanque.png)
+*Panel de la planta 2: tanque TR-01 y temperatura del sitio.*
+
 ## Cómo funciona
 
 **Planta 1, estación de bombeo (`planta-sim`).** Un programa en Python corre en un contenedor y actúa sobre una misma memoria como servidor Modbus TCP esclavo (puerto 5020) y como panel web (puerto 8090). El panel representa el depósito, la bomba EB-01, el manómetro PT-01, la válvula P1 y tres pulsadores (marcha, paro y rearme); el operador los pulsa y ajusta la presión desde allí. El PLC de la capa 2 es el maestro: lee los pulsadores y la presión y escribe los relés de la bomba y de la alarma.
