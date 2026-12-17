@@ -1,0 +1,100 @@
+# ChirpStack v4 para la Practica L10 (LoRaWAN, US915 sub-banda 1 = region us915_0 (canales 0-7 + 64)).
+# Cinco contenedores, como indica la guia: chirpstack, gateway-bridge, postgres, redis, mosquitto.
+# Cambios respecto al repositorio oficial (chirpstack/chirpstack-docker):
+#   - region us915_0 en vez de eu868 (topicos MQTT del gateway-bridge);
+#   - puertos del host remapeados para no chocar con servicios ya en uso:
+#       interfaz web 8081 (el 8080 esta ocupado), broker MQTT propio 1884 (el 1883 lo usa el Mosquitto del PC);
+#   - se quitan rest-api y basicstation (la pasarela usa UDP 1700).
+services:
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    command: -c /etc/chirpstack
+    restart: unless-stopped
+    volumes:
+      - ./configuration/chirpstack:/etc/chirpstack
+    depends_on:
+      - postgres
+      - mosquitto
+      - redis
+    environment:
+      - MQTT_BROKER_HOST=mosquitto
+      - REDIS_HOST=redis
+      - POSTGRESQL_HOST=postgres
+      - POSTGRESQL_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD en el archivo .env}
+    ports:
+      - "8081:8080"
+
+  chirpstack-gateway-bridge:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    restart: unless-stopped
+    # el puerto UDP 1700 del host lo publica gw-relay (corrige las estadisticas del gateway Microchip)
+    volumes:
+      - ./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
+    environment:
+      - INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE=us915_0/gateway/{{ .GatewayID }}/event/{{ .EventType }}
+      - INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE=us915_0/gateway/{{ .GatewayID }}/state/{{ .StateType }}
+      - INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE=us915_0/gateway/{{ .GatewayID }}/command/#
+    depends_on:
+      - mosquitto
+
+  # Relay UDP 1700 (reescribe stat.time del firmware 1.0.4 del gateway Microchip) y panel web en TCP 1700
+  # (http://IP_DEL_PC:1700): ver gw-relay/relay.py.
+  gw-relay:
+    build: ./gw-relay
+    restart: unless-stopped
+    environment:
+      # PIN para altas, ediciones y bajas de gateways desde el panel (cambiarlo)
+      - PANEL_PIN=${PANEL_PIN:?defina PANEL_PIN en el archivo .env}
+      - PG_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD en el archivo .env}
+    ports:
+      - "1700:1700/udp"
+      - "1700:1700/tcp"
+    volumes:
+      - ./gw-relay:/app
+    depends_on:
+      - chirpstack-gateway-bridge
+      - postgres
+
+  postgres:
+    image: postgres:14-alpine
+    restart: unless-stopped
+    volumes:
+      - ./configuration/postgresql/initdb:/docker-entrypoint-initdb.d
+      - postgresqldata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=chirpstack
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD en el archivo .env}
+      - POSTGRES_DB=chirpstack
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 300 1 --save 60 100 --appendonly no
+    volumes:
+      - redisdata:/data
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1884:1883"
+    volumes:
+      - ./configuration/mosquitto/config/:/mosquitto/config/
+
+  # Logger permanente: se suscribe a todo el broker MQTT y guarda cada mensaje que
+  # llega (crudo en JSONL + CSV por tipo de evento y dispositivo), para no perder
+  # datos de ningun nodo entre sesiones de practica. Ver logger/logger.py.
+  logger:
+    build: ./logger
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./logs:/logs
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_PORT=1883
+
+volumes:
+  postgresqldata:
+  redisdata:

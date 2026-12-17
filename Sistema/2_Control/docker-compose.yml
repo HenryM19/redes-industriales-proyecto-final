@@ -1,0 +1,50 @@
+# Capa 2 - Control (nivel de PLC de la pirámide CIM)
+# Proyecto final - Redes de Comunicación Industrial
+# Departamento de Ingeniería Eléctrica, Electrónica y Telecomunicaciones (DEET), Universidad de Cuenca
+#
+# Qué hay en esta capa:
+#   plc-bombeo : PLC (OpenPLC) que ejecuta la lógica de la bomba.
+#
+# Rol Modbus: OpenPLC es el MAESTRO (cliente) Modbus TCP de planta-sim (capa 1_Proceso).
+#   - El maestro inicia la comunicación: en cada ciclo LEE de planta-sim (presión, pulsadores)
+#     y ESCRIBE en ella (relés, bomba, alarma).
+#   - planta-sim es el ESCLAVO (servidor): solo responde, nunca inicia.
+#   - La conexión se define en la web de OpenPLC, en Slave Devices (IP 172.28.0.30, puerto 5020);
+#     NO está en este archivo. Ver README.md de esta carpeta.
+#
+# Red: planta-net (172.28.0.0/24), creada por la capa 1; aquí solo se usa (external).
+#   Requisito: arrancar primero la capa 1_Proceso.
+#
+# Puertos publicados al PC:
+#   8085 -> 8080  web de OpenPLC (http://localhost:8085). El 8080 del PC está ocupado
+#                 por otro programa, por eso se publica en el 8085.
+#   502  -> 502   servidor Modbus propio del PLC (para que otras capas lo lean).
+#
+# Cómo arrancar (desde esta carpeta, en PowerShell):
+#   docker compose config   valida la sintaxis
+#   docker compose up -d    levanta el contenedor
+
+name: planta-control
+
+# La red NO se crea aquí: ya la creó la capa 1. Solo se declara como externa.
+networks:
+  planta-net:
+    external: true
+    name: planta-net
+
+# Volumen para persistir los datos de OpenPLC (programa, variables, etc.) entre reinicios del contenedor.
+volumes:
+  openplc-data:
+
+# Servicio de PLC de bombeo
+services:
+  plc-bombeo:
+    image: tuttas/openplc_v3
+    platform: linux/amd64          # esta imagen solo existe para amd64
+    container_name: plc-bombeo
+    restart: unless-stopped
+    volumes:
+      - openplc-data:/root/OpenPLC_v3/webserver
+    ports: ["8085:8080", "502:502"]
+    networks:
+      planta-net: { ipv4_address: 172.28.0.10 }

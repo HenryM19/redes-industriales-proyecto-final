@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TR-01 · Tanque de reserva</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--navy:#0b2347;--blue:#0b2c5f;--wine:#6e1022;--line:#d5dce8;--ink:#14213a;--muted:#465f78}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--navy);color:#fff;border-bottom:3px solid var(--wine)}
+.mast,main{width:min(100% - 48px,1480px);margin:auto}
+.mast,.status,.sceneHead,.actions,.buttons,.field,summary{display:flex;align-items:center;gap:12px}
+.mast{padding:14px 0}
+.mast svg{width:40px;flex:none}
+h1,h2,p{margin:0}
+h1{font-size:clamp(18px,1.55vw,24px);line-height:1.2;letter-spacing:-.02em}
+.mast p{color:#c0d3ed;margin-top:4px;font-size:13px}
+.status{margin-left:auto;font-size:14px;font-weight:600;gap:22px}
+.status span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:50%;background:#bac7d4;box-shadow:0 0 0 4px #ffffff12}
+.status .ok:before{background:#4ae7ac}
+.status .bad:before{background:#ff897e}
+time{border-left:1px solid #ffffff45;padding-left:20px;font:16px Consolas,monospace}
+main{margin:18px auto 28px}
+section,details{border:1px solid #b8c8d7;border-radius:10px;background:white;overflow:hidden;box-shadow:0 3px 9px #11283c09}
+.sceneHead{padding:11px 20px;border-bottom:1px solid #bfcedd;flex-wrap:wrap}
+h2,.station,summary{font-size:16px;font-weight:700;color:var(--blue)}
+.sceneHead h2{margin-right:auto}
+#aviso{font-size:14px;font-weight:600;color:#265269}
+#aviso.warn,#infoPuerto.warn,#fallo{color:#922539}
+#fallo:not(:empty){padding:10px 20px;background:#fff0ec;font-weight:600}
+.scene{display:grid;grid-template-columns:760fr 480fr;background:linear-gradient(#e3ecf4,#f6f9fc 87.5%,#c2cfda 87.6%,#e5ecf1);position:relative}
+.scene svg{display:block;width:100%;height:auto;min-width:0}
+.scene text{fill:#203952;font:600 17px "Segoe UI",system-ui,sans-serif}
+.scene .tag{font:700 16px Consolas,monospace;letter-spacing:1px;fill:#fff}
+.scene .small{font-size:15px;font-weight:500;fill:#3c536c}
+.scene .scale{font-size:15px}
+.scene .alert{fill:#9b253b;font-weight:700}
+.scene .read{font:700 29px Consolas,monospace;fill:white}
+.scene .state{font-weight:700;fill:#224969}
+.scene .live{fill:#006351}
+.scene .alarm{fill:#a02234}
+.scene .plate{fill:var(--navy)}
+.flow{display:none;fill:none;stroke:#007db9;stroke-width:6;stroke-linecap:round;stroke-dasharray:13 24;animation:flujo .8s linear infinite}
+.flow.on{display:inline}
+#aspas{animation:giro 1.2s linear infinite paused;transform-origin:0 0}
+#aspas.on{animation-play-state:running}
+@keyframes giro{to{transform:rotate(360deg)}}
+@keyframes flujo{to{stroke-dashoffset:-37}}
+.offline .scene{opacity:.48}
+.offline .flow{display:none}
+.offline #aspas.on{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.flow,#aspas{animation:none}}
+.controls{display:grid;grid-template-columns:760fr 480fr;border-top:1px solid #a7b9c9}
+.control{min-width:0}
+.control+.control{border-left:1px solid #b8c8d7}
+.heading,.mode,.pair,.connection{display:flex;align-items:center;gap:12px}
+.heading{padding:10px 18px;background:#e8eef5;justify-content:space-between;flex-wrap:wrap}
+.mode{background:#fff;border:1px solid #a9bbcd;padding:3px;border-radius:8px;gap:3px}
+.mode button{border:0;min-height:32px;background:transparent}
+.mode button[aria-pressed=true]{background:var(--blue);color:white}
+.mode button[data-modo=manual][aria-pressed=true]{background:var(--wine)}
+.pair{padding:14px 18px;gap:26px;align-items:stretch}
+.pair>div{flex:1;min-width:0}
+.field{justify-content:space-between;font-weight:650;gap:5px}
+.field label{font-size:14px}
+.dim{color:#637587;background:#f3f6fa;border-radius:7px}
+.slider{padding:6px 10px 8px;margin:-6px -10px -8px}
+.dim output,.dim small{color:#566b82}
+.slider small{margin:0}
+.slider:not(:focus-within) .directo,.dim .directo{display:none}
+.connection{border-top:1px solid var(--line);padding:12px 18px;flex-wrap:wrap;background:#f8fafd}
+.connection .actions{flex:1;max-width:480px;min-width:min(270px,100%)}
+.connection small{margin:0}
+#fallo:not(:empty){border-top:1px solid #f3c6c4}
+
+label,output{font-weight:650}
+output{color:#074e8e;white-space:nowrap}
+small,summary span{display:block;color:var(--muted);font-size:13px;margin-top:6px;font-weight:400}
+button,select{background:#f7fafd;border:1px solid #9eb1c6;border-radius:6px;min-height:41px;color:var(--blue);font:600 14px "Segoe UI",system-ui,sans-serif;padding:0 10px;cursor:pointer}
+select{background:white;flex:1;min-width:0;width:0}
+.actions,.buttons{gap:6px}
+.buttons button{flex:1;white-space:nowrap}
+button:hover:not(:disabled){background:#e5f0fb;border-color:#28659a}
+button:active:not(:disabled){transform:translateY(1px)}
+:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #0868b5;outline-offset:2px}
+#btnPuertos{font-size:22px;line-height:1}
+#desconectar{font-size:13px;background:white;min-height:41px;padding:2px 8px}
+input[type=range]{width:100%;display:block;margin:0;accent-color:#16568b;height:38px;cursor:pointer}
+input[type=range]:disabled{accent-color:#77899b;cursor:default}
+.buttons{margin-top:3px}
+.buttons button{min-height:32px}
+.buttons button:disabled{color:#526377;background:#e9eff4;opacity:1;border-color:#c1cdda}
+.mode button[aria-pressed=true]:hover{background:var(--blue);color:white}
+.mode button[data-modo=manual][aria-pressed=true]:hover{background:var(--wine)}
+#tempNota{margin:2px 0 0}
+
+details{margin-top:13px}
+summary{cursor:pointer;padding:13px 20px;gap:10px}
+summary span{margin:0}
+summary:before{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);margin-right:4px}
+details[open] summary:before{transform:rotate(45deg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px 20px;border-top:1px solid #dee5ef}
+th{background:#eef3f8;color:#364c64}
+td:last-child{font-weight:650}
+tr.ajuste{background:#f5f9fe;color:#174775}
+.ajuste td:last-child{color:#074e8e}
+
+pre{margin:0;padding:15px 20px;background:#101f35;color:#c3f2dd;font:14px/1.55 Consolas,monospace;max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1150px){
+ .heading{padding-inline:12px;gap:6px}
+ .heading h2{font-size:15px}
+ .mode button{padding-inline:7px;font-size:13px}
+ .pair{padding-inline:15px}
+ .mast{flex-wrap:wrap}
+ .status{gap:14px}
+}
+@media(max-width:960px){
+ .scene{display:block;background:none}
+ .controls{grid-template-columns:1fr}
+ .control+.control{border:0;border-top:1px solid var(--line)}
+ .connection small{flex-basis:100%}
+ .scene svg{background:linear-gradient(#e3ecf4,#f6f9fc 87.5%,#c2cfda 87.6%,#e5ecf1)}
+ #caseta{max-height:440px}
+ .status{width:100%;flex-wrap:wrap}
+ time{margin-left:auto}
+ .sceneHead{gap:5px}
+}
+@media(max-width:640px){
+ main,.mast{width:calc(100% - 20px)}
+ .mast svg,summary span{display:none}
+ table,thead,tbody{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--line);padding:10px 12px}
+ tr td{border:none;padding:0}
+ td:nth-child(2),td:nth-child(3){grid-column:1;line-height:1.5;color:var(--muted)}
+ td:last-child{grid-column:2;grid-row:1}
+ .mast p,.status{font-size:12px}
+ .status{gap:10px}
+ time{font-size:13px;padding-left:8px}
+ main{margin-top:10px}
+ .heading{justify-content:center;gap:8px}
+ .heading h2{text-align:center;width:100%}
+ .mode{width:100%}
+ .mode button{flex:1;min-height:38px;font-size:14px}
+ .pair{flex-direction:column;padding:16px;gap:24px}
+ .pair>div{width:auto}
+ .connection{padding:12px}
+ .connection .actions{flex-basis:100%}
+ .sceneHead,summary,th,td{padding:10px 10px}
+ select{font-size:16px}
+ .scene{overflow:auto}
+ .water{overflow-x:auto;scrollbar-width:thin}
+ #tanque .small{display:none}
+ #tanque text{font-size:23px}
+ #tanque .scale{font-size:21px}
+ #tanque .tag{font-size:21px}
+ #tanque .read{font-size:30px}
+ #tanque .titleXV{font-size:21px}
+ #tanque .state{font-size:22px}
+ 
+ #tanque .alert{font-size:21px}
+ .water{background:linear-gradient(#e3ecf4,#f6f9fc 87.5%,#c2cfda 87.6%,#e5ecf1)}
+ #caseta{max-height:none}
+ td,th{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="mast">
+<svg viewBox="0 0 42 46" fill="none" stroke="#d7ecff" stroke-width="2.3" aria-hidden="true"><rect x="6" y="7" width="30" height="34" rx="6"/><path d="M14 3h14M6 21q7-4 15 0t15 0M6 28q7-4 15 0t15 0M12 41v4m18-4v4"/></svg>
+<div><h1>Planta simulada · Tanque de reserva TR-01</h1><p>Capa 1 · Proceso · Sitio remoto · DEET, Universidad de Cuenca</p></div>
+<div class="status"><span id="txtSerie">Puerto serie</span><span id="txtHeltec" role="status">Control Heltec</span><time id="reloj">--:--:--</time></div>
+</div></header>
+<main>
+<section aria-label="Proceso y controles">
+<div class="sceneHead"><h2>Vista del proceso</h2><p id="aviso">Conectando con la planta…</p></div>
+<div class="scene">
+<div class="water">
+<svg id="tanque" viewBox="0 0 760 420" role="img" aria-labelledby="descN">
+<title id="descN">Tanque TR-01, válvula de llenado, indicador de nivel y consumo</title>
+<defs>
+ <linearGradient id="inox"><stop stop-color="#728596"/><stop offset=".07" stop-color="#b9c8d3"/><stop offset=".26" stop-color="#f9fdff"/><stop offset=".5" stop-color="#d6e0e9"/><stop offset=".89" stop-color="#a3b4c3"/><stop offset="1" stop-color="#687d90"/></linearGradient>
+ <linearGradient id="tubo" x2="0" y2="1"><stop stop-color="#7d92a3"/><stop offset=".25" stop-color="#fcfdff"/><stop offset=".65" stop-color="#a1b2bf"/><stop offset="1" stop-color="#697f92"/></linearGradient>
+ <linearGradient id="aguaColor" x2="0" y2="1"><stop stop-color="#55c1ec"/><stop offset="1" stop-color="#0b69ad"/></linearGradient>
+ <linearGradient id="vidrio"><stop stop-color="#093e63" stop-opacity=".23"/><stop offset=".19" stop-color="white" stop-opacity=".2"/><stop offset=".7" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#10466e" stop-opacity=".25"/></linearGradient>
+ <linearGradient id="azul"><stop stop-color="#173c64"/><stop offset=".32" stop-color="#4781bb"/><stop offset="1" stop-color="#113257"/></linearGradient>
+ <g id="brida" stroke="#526879" fill="url(#inox)" stroke-width="1.5"><rect x="-9" y="-20" width="18" height="40" rx="3"/><path d="M0-20V20M-12-16H12M-12 16H12" stroke-width="3"/></g>
+ <g id="apoyo" stroke="#587085" fill="url(#inox)"><rect width="34" height="32"/><rect x="-9" y="23" width="52" height="8" rx="2"/></g>
+ <clipPath id="interior"><rect x="243" y="79" width="236" height="250" rx="7"/></clipPath>
+</defs>
+<ellipse cx="364" cy="382" rx="177" ry="10" fill="#40576f" opacity=".15"/>
+<!-- Entrada y válvula de accionamiento eléctrico -->
+<rect x="-2" y="138" width="240" height="24" fill="url(#tubo)" stroke="#53687d"/>
+<path id="flujoEntrada" class="flow" d="M-8 150H235"/>
+<use href="#brida" x="192" y="150"/><use href="#brida" x="44" y="150"/>
+<g text-anchor="middle">
+ <rect x="71" y="17" width="88" height="28" rx="4" class="plate"/><text class="tag" x="115" y="37">XV-01</text>
+ <text class="titleXV" x="115" y="68">Válvula de llenado</text>
+ <g transform="translate(115 150)" stroke="#25455e" stroke-width="2">
+  <path d="M-6-14V-49H6V-14" fill="url(#inox)"/>
+  <rect x="-30" y="-65" width="60" height="32" rx="6" fill="url(#azul)"/>
+  <path d="M-33-38h66M-33-59h66" stroke-width="4"/>
+  <circle id="xvLuz" cy="-49" r="6" fill="#dce6ef" stroke="#143150"/>
+  <path d="M-39-18L39 18V-18L-39 18Z" fill="url(#tubo)"/>
+  <circle r="17" fill="url(#inox)"/><path id="disco" d="M-10 0H10" stroke-width="6" stroke-linecap="round"/>
+ </g>
+ <text x="115" y="196" id="xvTxt" class="state">—</text>
+ 
+</g>
+<!-- Tanque en corte y escala exterior. El intervalo 0–100 % mide 250 unidades. -->
+<use href="#apoyo" x="240" y="351"/><use href="#apoyo" x="450" y="351"/>
+<g stroke="#50687c" stroke-width="2">
+ <rect x="218" y="56" width="286" height="296" rx="17" fill="url(#inox)"/>
+ <path d="M218 59Q245 22 361 22T504 59Z" fill="url(#inox)"/>
+ <rect x="324" y="12" width="74" height="16" rx="5" fill="url(#tubo)"/>
+ <rect x="212" y="53" width="298" height="14" rx="5" fill="url(#tubo)"/>
+ <rect x="212" y="338" width="298" height="16" rx="5" fill="url(#tubo)"/>
+ <rect x="241" y="77" width="240" height="254" rx="9" fill="#e1edf4"/>
+</g>
+<g clip-path="url(#interior)">
+ <rect id="agua" x="243" y="329" width="236" height="0" fill="url(#aguaColor)"/>
+ <path id="olas" d="M243 0q30-5 59 0t59 0t59 0t59 0" fill="none" stroke="#9ae4ff" stroke-width="6"/>
+ <rect x="243" y="79" width="236" height="250" fill="url(#vidrio)"/>
+ <path d="M261 85V321" stroke="#fff" opacity=".3" stroke-width="6"/>
+</g>
+<rect x="312" y="38" width="98" height="30" rx="4" class="plate"/><text x="361" y="59" class="tag" text-anchor="middle">TR-01</text>
+<g stroke="#395b73" stroke-width="2"><path d="M482 79h28M482 154h28M482 229h28M482 329h22"/><path d="M482 104h28M482 279h28" stroke="#ac2a39" stroke-width="4"/></g>
+<text x="520" y="83" class="scale">100 %</text><text x="520" y="110" class="scale alert">90 % · Límite alto</text>
+<text x="520" y="160" class="scale">70 % · Cierre</text><text x="520" y="235" class="scale">&lt;40 % · Apertura</text>
+<text x="520" y="285" class="scale alert">20 % · Límite bajo</text>
+<!-- Transmisor de nivel conectado al tanque -->
+<path d="M166 310H218" stroke="#5d7080" stroke-width="12"/><path d="M166 308H218" stroke="#d7e1e9" stroke-width="4"/>
+<use href="#brida" transform="translate(201 310) scale(.7)"/>
+<g text-anchor="middle">
+ <rect x="30" y="252" width="146" height="91" rx="9" fill="url(#inox)" stroke="#5a7084" stroke-width="2"/>
+ <rect x="37" y="259" width="132" height="77" rx="5" class="plate"/>
+ <text x="103" y="283" class="tag">LT-01</text><text x="103" y="318" class="read" id="rdNivel">— %</text>
+ <text x="103" y="364" id="stNivel" class="state">Nivel</text>
+</g>
+<rect x="505" y="315" width="226" height="22" fill="url(#tubo)" stroke="#596d80"/>
+<path id="flujoSalida" class="flow" d="M506 326H730"/>
+<use href="#brida" x="538" y="326"/><use href="#brida" x="683" y="326"/>
+<path d="M729 307l28 19-28 19z" fill="#425e78"/>
+<g transform="translate(610 326)" stroke="#4c5664" stroke-width="2">
+ <circle r="23" fill="url(#inox)"/><g id="consDisco" stroke="#821e32" stroke-width="6"><circle r="17" fill="none"/><path d="M-17 0H17M0-17V17"/></g><circle r="5" fill="#d8dee5"/>
+</g>
+
+<text x="361" y="406" text-anchor="middle">Tanque de reserva</text>
+</svg>
+</div>
+<svg id="caseta" viewBox="0 0 480 420" role="img" aria-labelledby="descT">
+<title id="descT">Caseta del sitio con termómetro y ventilador</title>
+<defs>
+ <pattern id="pared" width="22" height="20" patternUnits="userSpaceOnUse"><rect width="22" height="20" fill="#e6edf3"/><path d="M1 0V20" stroke="#ccd8e2"/><path d="M3 0V20" stroke="#f8fbff"/></pattern>
+ <path id="aspa" d="M-6 0C-29-9-45-60-16-65Q6-69 24-60Q-1-46 7-1Z" fill="url(#azul)" stroke="#133b5e" stroke-width="2"/>
+ <circle id="tornillo" r="4.5" fill="#778c9e" stroke="#f1f4f8"/>
+</defs>
+<ellipse cx="244" cy="380" rx="212" ry="10" fill="#40576f" opacity=".16"/>
+<g stroke="#50657b" stroke-width="2">
+ <rect x="39" y="58" width="400" height="317" fill="url(#pared)"/>
+ <path d="M20 53L239 13L458 53V67H20Z" fill="url(#azul)"/>
+ <path d="M20 54H458" stroke="#81a1bf"/>
+ <rect x="31" y="366" width="416" height="15" rx="2" fill="url(#tubo)"/>
+ <rect x="36" y="68" width="14" height="298" fill="url(#inox)"/><rect x="428" y="68" width="14" height="298" fill="url(#inox)"/>
+ <rect x="66" y="86" width="139" height="254" rx="8" fill="#fbfdff" stroke="#90a6b7"/>
+</g>
+<!-- TT-01. Escala −10 a 55 °C, 2 unidades por grado. -->
+<rect x="73" y="93" width="125" height="65" rx="5" class="plate"/>
+<g text-anchor="middle">
+ <text x="135" y="114" class="tag">TT-01</text>
+ <text x="135" y="146" class="read" id="rdTemp" style="font-size:25px">— °C</text>
+</g>
+<rect x="90" y="170" width="18" height="146" rx="9" fill="#e6edf4" stroke="#627b90" stroke-width="2"/>
+<circle cx="99" cy="316" r="15" fill="#92263c" stroke="#627b90" stroke-width="2"/>
+<rect id="termo" x="94" y="308" width="10" height="8" rx="4" fill="#92263c"/>
+<path d="M115 178h14M115 208h10M115 248h10M115 308h14" stroke="#506a80" stroke-width="2"/>
+<path d="M115 228h14M115 278h14" stroke="#a22943" stroke-width="3"/>
+<g class="scale"><text x="136" y="184">55 °C</text><text x="136" y="214">40</text>
+<text x="136" y="234" class="alert">30</text><text x="136" y="254">20</text><text x="136" y="284" class="alert">5</text><text x="136" y="314">−10</text></g>
+<text id="stTemp" class="state" x="135" y="360" text-anchor="middle">Temperatura</text>
+<rect x="230" y="87" width="176" height="176" rx="10" fill="url(#inox)" stroke="#566f86" stroke-width="2"/>
+<g transform="translate(318 175)">
+ <use href="#tornillo" x="-77" y="-77"/><use href="#tornillo" x="77" y="-77"/><use href="#tornillo" x="-77" y="77"/><use href="#tornillo" x="77" y="77"/>
+ <circle r="77" fill="#394f64"/><circle r="71" fill="#c7d9e4"/>
+ <g id="aspas"><use href="#aspa"/><use href="#aspa" transform="rotate(72)"/><use href="#aspa" transform="rotate(144)"/><use href="#aspa" transform="rotate(216)"/><use href="#aspa" transform="rotate(288)"/></g>
+ <g stroke="#5a7184" stroke-width="2" fill="none"><circle r="40"/><circle r="60"/><path d="M-51-51L51 51M51-51L-51 51"/></g>
+ <circle r="20" fill="url(#inox)" stroke="#304f67" stroke-width="3"/><circle r="7" fill="#405b74"/>
+</g>
+<g text-anchor="middle">
+ <rect x="268" y="273" width="100" height="28" rx="4" class="plate"/><text class="tag" x="318" y="293">FAN-01</text>
+ <text x="318" y="324" id="fanTxt" class="state">Ventilador —</text>
+ <text x="318" y="349" class="small">Arranca &gt;28 · Para &lt;26 °C</text>
+ <text x="239" y="406">Caseta del sitio</text>
+</g>
+</svg>
+</div>
+<div id="fallo" role="alert"></div>
+<div class="controls">
+ <div class="control">
+  <div class="heading">
+   <h2>Nivel del tanque (%)</h2>
+   <div class="mode" role="group" aria-label="Modo del nivel" id="modo_nivel">
+    <button data-modo="automatico" aria-pressed="false" disabled>Automático</button>
+    <button data-modo="manual" aria-pressed="false" disabled>Manual</button>
+   </div>
+  </div>
+  <div class="pair">
+   <div class="slider" id="grupoNivel">
+    <div class="field"><label for="sNivel">Nivel manual</label><output id="oNivel" for="sNivel" class="directo"></output></div>
+    <input type="range" id="sNivel" min="0" max="100" step="0.1" disabled>
+    <div class="buttons"><button data-nivel="15" disabled>15 %</button><button data-nivel="55" disabled>55 %</button><button data-nivel="95" disabled>95 %</button></div>
+   </div>
+   <div class="slider" id="grupoCons">
+    <div class="field"><label for="sCons">Consumo del tanque</label><output id="oCons" for="sCons">—</output></div>
+    <input type="range" id="sCons" min="0" max="100" step="1" disabled>
+    <small id="consNota">Regula la salida de agua.</small>
+   </div>
+  </div>
+ </div>
+ <div class="control">
+  <div class="heading">
+   <h2>Temperatura del sitio (°C)</h2>
+   <div class="mode" role="group" aria-label="Modo de temperatura" id="modo_temp">
+    <button data-modo="automatico" aria-pressed="false" disabled>Automático</button>
+    <button data-modo="manual" aria-pressed="false" disabled>Manual</button>
+   </div>
+  </div>
+  <div class="pair">
+   <div class="slider">
+    <div class="field"><label id="etTemp" for="sTemp">Temperatura deseada</label><output id="oTemp" for="sTemp">—</output></div>
+    <input type="range" id="sTemp" min="-5" max="45" step="0.1" aria-describedby="tempNota" disabled>
+    <small id="tempNota">El ventilador reduce el objetivo en 5 °C.</small>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="connection">
+ <label for="selPuerto">Puerto serie de la Heltec</label>
+ <div class="actions"><select id="selPuerto" aria-describedby="infoPuerto"><option value="">Sin conexión serie</option></select>
+ <button id="btnPuertos" aria-label="Actualizar puertos" title="Actualizar puertos">↻</button>
+ <button id="desconectar">Desconectar</button></div>
+ <small id="infoPuerto" role="status">Buscando puertos en Windows…</small>
+</div>
+</section>
+<details><summary>Variables de la planta <span>Sensores, actuadores y ajustes</span></summary>
+<table><thead><tr><th>Variable</th><th>Tipo</th><th>Sentido</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Nivel del tanque · LT-01</td><td>Sensor</td><td>Planta → Heltec</td><td id="tNivel">—</td></tr>
+<tr><td>Temperatura del sitio · TT-01</td><td>Sensor</td><td>Planta → Heltec</td><td id="tTemp">—</td></tr>
+<tr><td>Válvula de llenado XV-01</td><td>Actuador</td><td>Heltec → Planta</td><td id="tXv">—</td></tr>
+<tr><td>Ventilador FAN-01</td><td>Actuador</td><td>Heltec → Planta</td><td id="tFan">—</td></tr>
+<tr class="ajuste"><td>Consumo del tanque</td><td>Ajuste del operador</td><td>Operador → Planta</td><td id="tCons">—</td></tr>
+</tbody></table></details>
+<details><summary>Consola serie <span>Últimos 40 mensajes</span></summary><pre id="consola" tabindex="0">Sin mensajes</pre></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const texto = (id, valor) => { if ($(id).textContent !== valor) $(id).textContent = valor; };
+const decimal = n => n.toFixed(1).replace('.', ',');
+const niveles = [...document.querySelectorAll('[data-nivel]')];
+const selector = $('selPuerto');
+let conectado = false, version = 0, cambiando = false;
+let ultimo, enviando = false, cambioModo = false;
+const cola = new Map();
+
+async function api(ruta, datos) {
+  const limite = new AbortController();
+  const reloj = setTimeout(() => limite.abort(), 3000);
+  try {
+    const opciones = {signal:limite.signal, cache:'no-store'};
+    if (datos) Object.assign(opciones, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(datos)});
+    const r = await fetch('/api/' + ruta, opciones);
+    if (r.status === 404) throw new Error('HTTP 404 en /api/' + ruta + '. Revisa la versión del servidor.');
+    const respuesta = await r.json();
+    if (!r.ok) throw new Error(respuesta.error || 'HTTP ' + r.status);
+    return respuesta;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Tiempo de espera agotado.');
+    if (e instanceof TypeError) throw new Error('Sin conexión con la planta.');
+    if (e instanceof SyntaxError) throw new Error('Respuesta inválida del servidor.');
+    throw e;
+  } finally { clearTimeout(reloj); }
+}
+
+// Se mantiene una opción útil incluso antes de la primera respuesta o ante un 404.
+let puertos = [], actual = '', inicializado = false, leyendo = false, timerPuertos, pendiente = false;
+function opciones() {
+  if (cambiando) return;
+  const entradas = [['', actual ? 'Desconectar' : 'Sin conexión serie']];
+  for (const p of puertos) {
+    const desc = p.descripcion.replace(/\(COM\d+\)/ig,'').trim();
+    entradas.push([p.puerto, p.puerto + (p.heltec ? ' ★ CP210x' : desc ? ' · ' + desc : '')]);
+  }
+  if (actual && !puertos.some(p => p.puerto === actual)) entradas.push([actual, actual + ' · sin confirmar']);
+  $('desconectar').disabled = !actual;
+  const iguales = entradas.length === selector.length && entradas.every(([id,n],i) =>
+    selector.options[i].value === id && selector.options[i].textContent === n);
+  if (iguales && selector.value === actual) return;
+  // No reconstruir el menú nativo abierto. La primera carga nunca se pierde por tener foco.
+  if (selector.length > 1 && (CSS.supports('selector(:open)') ? selector.matches(':open') : document.activeElement === selector)) return;
+  if (!iguales) selector.replaceChildren(...entradas.map(([id,n]) => new Option(n,id)));
+  selector.value = actual;
+}
+function info(msg, fallo=false) {
+  texto('infoPuerto', msg);
+  $('infoPuerto').classList.toggle('warn', fallo);
+}
+async function cargarPuertos(forzar=false) {
+  clearTimeout(timerPuertos);
+  if (leyendo) { pendiente = true; return; }
+  leyendo = true;
+  $('btnPuertos').setAttribute('aria-busy','true');
+  const inicio = version;
+  try {
+    const r = await api(forzar ? 'puertos?actualizar=1' : 'puertos');
+    if (r.error) throw new Error(r.error);
+    if (!Array.isArray(r.puertos) || !r.puertos.every(p => typeof p.puerto === 'string' && typeof p.descripcion === 'string'))
+      throw new Error('Lista de puertos inválida.');
+    puertos = r.puertos;
+    if (!inicializado && inicio === version) actual = r.actual || '';
+    opciones();
+    const candidatos = puertos.filter(p => p.heltec).map(p => p.puerto);
+    info(candidatos.length ? '★ Posible Heltec · CP210x en ' + candidatos.join(', ') :
+      puertos.length ? 'Selecciona el COM de la Heltec.' : 'Sin puertos detectados. Conecta el USB.');
+  } catch (e) {
+    info(e.message + (puertos.length ? ' Lista anterior.' : ' Reintentando…'), true);
+  } finally {
+    leyendo = false;
+    $('btnPuertos').removeAttribute('aria-busy');
+    timerPuertos = pendiente ? setTimeout(() => cargarPuertos(true),0) : setTimeout(cargarPuertos,4000);
+    pendiente = false;
+  }
+}
+selector.addEventListener('blur', () => setTimeout(opciones,0));
+$('btnPuertos').onclick = () => cargarPuertos(true);
+
+async function enviar(ruta, datos) {
+  texto('fallo','');
+  try {
+    const r = await api(ruta, datos);
+    version++;
+    return r;
+  } catch (e) {
+    texto('fallo','No se confirmó el cambio. ' + e.message);
+    return null;
+  }
+}
+async function elegir(puerto) {
+  if (cambiando) return;
+  cambiando = selector.disabled = $('desconectar').disabled = true;
+  const r = await enviar('puerto',{puerto});
+  if (r) { actual = r.puerto || ''; pintar(r); }
+  cambiando = selector.disabled = false;
+  opciones();
+  cargarPuertos();
+}
+selector.onchange = () => elegir(selector.value);
+$('desconectar').onclick = () => elegir('');
+
+// Serializar los cambios evita que una lectura antigua deshaga un ajuste reciente.
+// Mientras se arrastra un control solo hace falta enviar su último valor pendiente.
+async function ajustar(ruta, datos) {
+  cola.set(ruta, datos);
+  if (enviando) return;
+  enviando = true;
+  try {
+    while (cola.size) {
+      const [clave, carga] = cola.entries().next().value;
+      cola.delete(clave);
+      const e = await enviar(clave, carga);
+      if (!e) {
+        cola.clear();
+        break;
+      }
+      pintar(e);
+    }
+  } finally {
+    cambioModo = enviando = false;
+    habilitar();
+  }
+}
+function habilitar() {
+  const bloqueo = !conectado || cambioModo;
+  const manual = ultimo?.modo_nivel === 'manual';
+  $('sNivel').disabled = bloqueo || !manual;
+  $('sCons').disabled = bloqueo || manual;
+  $('sTemp').disabled = bloqueo;
+  for (const b of niveles) b.disabled = $('sNivel').disabled;
+  for (const b of document.querySelectorAll('[data-modo]')) {
+    b.disabled = bloqueo;
+    b.setAttribute('aria-pressed', String(b.dataset.modo === ultimo?.[b.parentElement.id]));
+  }
+  $('grupoNivel').classList.toggle('dim',!manual);
+  $('grupoCons').classList.toggle('dim',manual);
+  document.body.classList.toggle('offline',!conectado);
+}
+for (const b of document.querySelectorAll('[data-modo]')) {
+  b.onclick = () => {
+    const campo = b.parentElement.id;
+    if (b.dataset.modo === ultimo[campo]) return;
+    cambioModo = true;
+    habilitar();
+    ajustar(campo, {modo:b.dataset.modo});
+  };
+}
+for (const b of niveles) b.onclick = () => ajustar('nivel',{valor:Number(b.dataset.nivel)});
+function vincular(id, ruta, unidad, salida) {
+  const sl = $(id);
+  function mostrar(n) {
+    const s = (ruta === 'consumo' ? n : decimal(n)) + ' ' + unidad;
+    if (salida) texto(salida, s);
+    sl.setAttribute('aria-valuetext',s);
+  }
+  sl.oninput = () => {
+    mostrar(sl.valueAsNumber);
+    ajustar(ruta,{valor:sl.valueAsNumber});
+  };
+  return valor => {
+    if (cola.has(ruta)) return;
+    sl.value = valor;
+    mostrar(valor);
+  };
+}
+const nivel = vincular('sNivel','nivel','%','oNivel');
+const consumo = vincular('sCons','consumo','%','oCons');
+const temperatura = vincular('sTemp','temperatura','°C','oTemp');
+function alarma(id, valor, bajo, alto) {
+  const estado = valor < bajo ? 'Alarma baja' : valor > alto ? 'Alarma alta' : 'Normal';
+  texto(id,estado);
+  $(id).classList.toggle('alarm',estado !== 'Normal');
+}
+function pintar(e) {
+  const {nivel:n, temp:t, consumo:c, temp_deseada:a, xv01:xv, fan01:fan} = e;
+  if (![n,t,c,a].every(Number.isFinite) || !Array.isArray(e.consola) ||
+      ![e.modo_nivel,e.modo_temp].every(m => ['manual','automatico'].includes(m)))
+    throw new Error('Estado incompleto');
+  ultimo = e;
+  conectado = inicializado = true;
+  habilitar();
+  if (!cambiando) { actual = e.puerto || ''; opciones(); }
+  texto('reloj',e.hora);
+  texto('txtSerie',e.serie_ok ? 'Serie ' + e.puerto : e.puerto ? 'Reintentando ' + e.puerto : 'Serie desconectada');
+  $('txtSerie').className = e.serie_ok ? 'ok' : 'bad';
+  texto('txtHeltec',e.heltec_ok ? 'Heltec activa' : e.serie_ok ? 'Heltec sin respuesta' : 'Sin control');
+  $('txtHeltec').className = e.heltec_ok ? 'ok' : 'bad';
+  const msg = e.error_serie || (e.serie_ok ? 'Sin mando válido' : 'Sin enlace serie');
+  texto('aviso', e.heltec_ok ? 'Último mando hace ' + decimal(e.heltec_edad) + ' s' :
+    msg + ' · Estado seguro · XV-01 cerrada y FAN-01 parado');
+  $('aviso').className = e.heltec_ok ? '' : 'warn';
+
+  const h = n * 2.5;
+  $('agua').setAttribute('y',329-h);
+  $('agua').setAttribute('height',h);
+  $('olas').setAttribute('transform','translate(0 '+(329-h)+')');
+  $('olas').style.display = n > 1 && n < 100 ? '' : 'none';
+  texto('rdNivel',decimal(n)+' %');
+  alarma('stNivel',n,20,90);
+  texto('xvTxt',xv ? 'Abierta' : 'Cerrada');
+  $('disco').setAttribute('transform',xv ? '' : 'rotate(90)');
+  $('xvLuz').setAttribute('fill',xv ? '#5affab' : '#dce6ef');
+  $('xvTxt').classList.toggle('live',!!xv);
+  $('flujoEntrada').classList.toggle('on',!!xv && e.modo_nivel === 'automatico');
+  texto('rdTemp',decimal(t)+' °C');
+  alarma('stTemp',t,5,30);
+  const y = 308 - (t+10)*2;
+  $('termo').setAttribute('y',y);
+  $('termo').setAttribute('height',316-y);
+  $('aspas').classList.toggle('on',!!fan);
+  texto('fanTxt',fan ? 'Ventilador activo' : 'Ventilador parado');
+  $('fanTxt').classList.toggle('live',!!fan);
+  const manual = e.modo_nivel === 'manual', directa = e.modo_temp === 'manual';
+  nivel(n);
+  consumo(c);
+  temperatura(directa ? t : a);
+  $('oTemp').classList.toggle('directo',directa);
+  texto('etTemp', directa ? 'Valor directo' : 'Temperatura deseada');
+  texto('tempNota', directa ? 'El valor se mantiene aunque el ventilador esté encendido.' :
+    fan ? 'Ventilador activo. La temperatura tiende a 5 °C menos que la deseada.' :
+          'La temperatura se acerca al valor deseado en unos 15 s.');
+  texto('consNota', manual ? 'El nivel queda fijo aunque se abra la válvula.' : 'Regula la salida de agua.');
+  $('flujoSalida').classList.toggle('on',!manual && c > 0 && (n > 0 || !!xv));
+  $('consDisco').setAttribute('transform','rotate('+(manual ? 0 : c*1.35)+')');
+  texto('tCons',manual ? 'Inactivo' : c+' %');
+  texto('tNivel',decimal(n)+' %');
+  texto('tTemp',decimal(t)+' °C');
+  texto('tXv',xv ? 'Abierta' : 'Cerrada');
+  texto('tFan',fan ? 'En marcha' : 'Parado');
+  const consola = $('consola');
+  const abajo = consola.scrollTop + consola.clientHeight >= consola.scrollHeight-8;
+  texto('consola',e.consola.join('\n') || 'Sin mensajes');
+  if (abajo) consola.scrollTop = consola.scrollHeight;
+}
+async function ciclo() {
+  const inicio = version, reloj = performance.now();
+  try {
+    const estado = await api('estado');
+    if (inicio === version && !enviando) pintar(estado);
+  } catch {
+    if (inicio !== version || enviando) return;
+    conectado = false;
+    habilitar();
+    texto('aviso','Sin conexión con la planta · Lecturas sin actualizar');
+    $('aviso').className = 'warn';
+    texto('txtSerie','Serie sin datos');
+    texto('txtHeltec','Control desconocido');
+    $('txtSerie').className = $('txtHeltec').className = 'bad';
+  } finally {
+    setTimeout(ciclo,Math.max(80,500-(performance.now()-reloj)));
+  }
+}
+cargarPuertos();
+ciclo();
+</script>
+</body>
+</html>

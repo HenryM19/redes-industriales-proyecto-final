@@ -1,0 +1,46 @@
+# Capa 1 - Proceso (nivel de sensores y actuadores de la pirámide CIM)
+# Proyecto final - Redes de Comunicación Industrial
+# Universidad de Cuenca
+#
+# Qué hay en esta capa:
+#   planta-sim : simula la planta (presión, pulsadores y relés) como un esclavo Modbus TCP.
+#                No decide nada; solo guarda valores. El PLC (capa 2_Control) lo lee y escribe.
+#
+# Cómo arrancar (desde esta carpeta, en PowerShell):
+#   docker compose config       valida la sintaxis del archivo
+#   docker compose up -d        crea la red planta-net y levanta el contenedor
+#   docker ps                   comprueba que planta-sim está "Up"
+#
+# Red: planta-net (172.28.0.0/24). Esta capa la crea y las demás capas se unen a ella.
+# Desde Windows se accede por localhost:<puerto publicado>; las IP 172.28.0.x solo
+# funcionan entre contenedores.
+#
+# Registros Modbus: ver modbus/server.json (clave JSON = dirección Modbus + 1).
+
+name: planta-proceso
+
+volumes:
+  ignition-data:
+
+# Configuración de la red donde estarán todos los contenedores (bridge para que se vean entre sí y el host)
+networks:
+  planta-net: # nombre de la red para que los contenedores se vean entre sí y el host (localhost)
+    name: planta-net  # nombre de la red en docker 
+    driver: bridge    # bridge para que los contenedores se vean entre sí y el host (localhost)
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24 #Rango de IPs privadas 
+
+# Configuración de los servicios
+services:
+  # Plan A: planta propia (servidor Modbus + panel web), se construye con planta-sim/Dockerfile.
+  # Plan B (imagen oitc/modbus-server, sin panel): docker-compose.oitc.yml
+  planta-sim:
+    build: ./planta-sim
+    container_name: planta-sim
+    restart: unless-stopped
+    volumes:
+      - ./modbus/server.json:/server_config.json:ro
+    ports: ["5030:5020", "8091:8090"]   # 5020 Modbus TCP (PLC), 8090 panel web
+    networks:
+      planta-net: { ipv4_address: 172.28.0.30 }

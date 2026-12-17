@@ -1,0 +1,85 @@
+{
+  "_documentacion": [
+    "TABLERO DE CAMPO - Proyecto final (Tabla PF.2). Servidor MODBUS . Este arreglo solo documenta; el servidor lo ignora.",
+    "Regla: clave JSON = direccion Modbus (0-based) + 1.",
+    "",
+    "discreteInput (bits, solo lectura):",
+    "  clave 1 = direccion 0 = pulsador de marcha (I16)",
+    "  clave 2 = direccion 1 = pulsador de paro (I17)",
+    "  clave 3 = direccion 2 = pulsador de rearme (I18)",
+    "",
+    "coils (bits, lectura y escritura):",
+    "  clave 1 = direccion 0 = rele R0, bomba",
+    "  clave 2 = direccion 1 = rele R1, alarma",
+    "",
+    "inputRegister (16 bits, solo lectura):",
+    "  clave 1 = direccion 0 = sin uso (evita desfase de direcciones en OpenPLC)",
+    "",
+    "holdingRegister (16 bits, lectura y escritura):",
+    "  clave 1 = direccion 0 = presion en cuentas (inicial 400)",
+    "  clave 2 = direccion 1 = bomba en marcha",
+    "  clave 3 y 4 = direcciones 2 y 3 = reservados",
+    "  clave 5 = direccion 4 = orden",
+    "  clave 6 = direccion 5 = alarma"
+  ],
+
+  "server": {
+    "listenerAddress": "0.0.0.0",
+    "listenerPort": 5020,
+    "protocol": "TCP",
+    "tlsParams": {
+      "privateKey": null,
+      "certificate": null
+    },
+    "logging": {
+      "format": "%(asctime)-15s %(levelname)-8s %(message)s",
+      "logLevel": "INFO"
+    }
+  },
+
+
+  
+
+  "persistence": {
+    "enabled": false,
+    "file": "/data/modbus_registers.json",
+    "saveInterval": 30
+  },
+
+
+
+  "metrics": {
+    "enabled": false,
+    "address": "0.0.0.0",
+    "port": 9090,
+    "path": "/metrics"
+  },
+
+
+
+
+  "registers": {
+    "description": "Tablero de campo del proyecto final (Tabla PF.2). Detalle en _documentacion.",
+    "initializeUndefinedRegisters": false,
+    "discreteInput": {
+      "1": false,
+      "2": false,
+      "3": false
+    },
+    "coils": {
+      "1": false,
+      "2": false
+    },
+    "inputRegister": {
+      "1": 0
+    },
+    "holdingRegister": {
+      "1": 400,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0
+    }
+  }
+}

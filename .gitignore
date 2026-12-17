@@ -1,0 +1,19 @@
+# Claves y datos locales: no subir nunca
+.env
+*credenciales.h
+!*credenciales.h.example
+certs/
+*.pem
+*.key
+__pycache__/
+*.pyc
+node_modules/
+.config.*
+flows_cred.json
+.generado_por_preparar_repositorio
+logs/
+backups_db/
+*.sql
+PF_Maldonado.aux
+PF_Maldonado.log
+PF_Maldonado.out

@@ -1,0 +1,111 @@
+{
+  "capas": [
+    {"id":"0", "nombre":"Proceso", "etiqueta":"Nivel 0", "color":"azul"},
+    {"id":"1", "nombre":"Control", "etiqueta":"Nivel 1", "color":"turquesa"},
+    {"id":"red", "nombre":"Comunicaciones", "etiqueta":"Red", "color":"violeta"},
+    {"id":"2", "nombre":"Supervisión", "etiqueta":"Nivel 2", "color":"indigo"},
+    {"id":"3", "nombre":"Gestión", "etiqueta":"Nivel 3 · MES", "color":"ambar"},
+    {"id":"4", "nombre":"Empresa", "etiqueta":"Nivel 4 · ERP", "color":"ciruela"}
+  ],
+  "plantas": [
+    {"id":1, "nombre":"Planta 1", "proceso":"Bombeo", "codigo":"EB-01"},
+    {"id":2, "nombre":"Planta 2", "proceso":"Tanque y temperatura", "codigo":"TR-01"}
+  ],
+  "componentes": [
+    {
+      "id":"planta-sim", "titulo":"Bombeo EB-01", "nombre":"Planta de bombeo EB-01 (simulada)",
+      "nivel":"0", "planta":1, "icono":"bomba", "tipo":"Docker",
+      "contenedores":["planta-sim"], "ip":"172.28.0.30", "resumen":"Modbus TCP · HTTP",
+      "protocolos":["Modbus TCP · servidor en 5020, publicado en 5030 en el PC", "HTTP · servidor en 8090, publicado en 8091"],
+      "enlaces":{"Panel":"http://localhost:8091"}, "pruebas":[["http",8091],["tcp",5030]]
+    },
+    {
+      "id":"plc-bombeo", "titulo":"PLC OpenPLC", "nombre":"PLC OpenPLC",
+      "nivel":"1", "planta":1, "icono":"plc", "tipo":"Docker",
+      "contenedores":["plc-bombeo"], "ip":"172.28.0.10", "resumen":"Modbus TCP · HTTP",
+      "protocolos":["Modbus TCP · maestro que consulta a planta-sim en 5020", "Modbus TCP · servidor en 502", "HTTP · servidor en 8080, publicado en 8085"],
+      "enlaces":{"Web":"http://localhost:8085"}, "pruebas":[["http",8085],["tcp",502]]
+    },
+    {
+      "id":"opcua-py", "titulo":"Puente OPC UA", "nombre":"Puente Modbus → OPC UA",
+      "nivel":"2", "planta":1, "icono":"puente", "tipo":"Docker",
+      "contenedores":["opcua-py"], "ip":"172.28.0.21", "resumen":"Modbus TCP · OPC UA",
+      "protocolos":["Modbus TCP · cliente que consulta al PLC en 502", "OPC UA · servidor en 4840, publicado en 4950"],
+      "endpoint":"opc.tcp://localhost:4950/lab/", "sinWeb":"Usar UaExpert", "pruebas":[["tcp",4950]]
+    },
+    {
+      "id":"opcua-explorer", "titulo":"Explorador OPC UA", "nombre":"Explorador OPC UA (editor y cliente)",
+      "nivel":"2", "planta":1, "icono":"explorador", "tipo":"Docker",
+      "contenedores":["opcua-explorer"], "ip":"172.28.0.22", "resumen":"OPC UA · HTTP",
+      "protocolos":["HTTP · servidor en 8600", "OPC UA · cliente del puente"],
+      "enlaces":{"Web":"http://localhost:8600"}, "pruebas":[["http",8600]]
+    },
+    {
+      "id":"planta-tanque", "titulo":"Tanque TR-01", "nombre":"Planta del tanque TR-01 (simulada)",
+      "nivel":"0", "planta":2, "icono":"tanque", "tipo":"Proceso local",
+      "equipo":"Python en Windows", "direccion":"localhost:8092", "resumen":"Serie USB · HTTP",
+      "protocolos":["HTTP · servidor en 8092", "Serie USB · puerto COM, texto a 115200 baudios, 8N1"],
+      "enlaces":{"Panel":"http://localhost:8092"}, "pruebas":[["serie",8092,"/api/estado"]]
+    },
+    {
+      "id":"heltec", "titulo":"Heltec V3", "nombre":"Heltec WiFi LoRa 32 V3 (control del tanque)",
+      "nivel":"1", "planta":2, "icono":"placa", "tipo":"Hardware",
+      "equipo":"ESP32-S3 + SX1262", "direccion":"USB · COM9", "resumen":"Serie USB · LoRaWAN",
+      "protocolos":["Serie USB · conexión con el panel de la planta", "LoRaWAN · US915, subbanda 1, OTAA, clase A"],
+      "pruebas":[["serie",8092,"/api/estado"]]
+    },
+    {
+      "id":"gateway", "titulo":"Gateway LoRa", "nombre":"Gateway Microchip LoRa",
+      "nivel":"red", "planta":2, "icono":"antena", "tipo":"Hardware",
+      "equipo":"Microchip", "ip":"192.168.10.71", "direccion":"Enlace directo al PC 192.168.10.1", "resumen":"LoRaWAN · UDP",
+      "protocolos":["LoRa · 902,3–903,7 MHz, 8 canales", "UDP · reenvío de paquetes Semtech al puerto 1700"]
+    },
+    {
+      "id":"chirpstack", "titulo":"ChirpStack v4", "nombre":"ChirpStack v4 (servidor LoRaWAN)",
+      "nivel":"red", "planta":2, "icono":"servidor", "tipo":"Docker",
+      "contenedores":["chirpstack-docker-chirpstack-1","chirpstack-docker-chirpstack-gateway-bridge-1","chirpstack-docker-gw-relay-1","chirpstack-docker-postgres-1","chirpstack-docker-redis-1"],
+      "equipo":"chirpstack-docker-*", "direccion":"localhost:8081", "resumen":"UDP · MQTT · HTTP/gRPC",
+      "protocolos":["UDP · recibe en 1700 mediante gw-relay", "MQTT · publica eventos en Mosquitto", "HTTP/gRPC · puerto interno 8080"],
+      "enlaces":{"Web":"http://localhost:8081"}, "pruebas":[["http",8081]]
+    },
+    {
+      "id":"mosquitto", "titulo":"Broker MQTT", "nombre":"Broker MQTT (Mosquitto de ChirpStack)",
+      "nivel":"red", "planta":2, "icono":"broker", "tipo":"Docker",
+      "contenedores":["chirpstack-docker-mosquitto-1"], "direccion":"localhost:1884", "resumen":"MQTT",
+      "protocolos":["MQTT · servidor en 1883, publicado en 1884 en el PC. Distribuye los eventos y las publicaciones de Node-RED."],
+      "pruebas":[["tcp",1884]]
+    },
+    {
+      "id":"node-red", "titulo":"Node-RED", "nombre":"Node-RED (tablero y reglas)",
+      "nivel":"2", "planta":0, "icono":"nodos", "tipo":"Docker",
+      "contenedores":["node-red"], "ip":"172.28.0.52", "resumen":"OPC UA · MQTT · HTTP",
+      "protocolos":["OPC UA · cliente del puente", "MQTT · cliente suscrito a los eventos de ChirpStack y publicador de datos de las plantas y de gestión", "HTTP · cliente JSON-RPC de Odoo", "HTTP · servidor en 1880"],
+      "funcion":"El tablero Planta reúne ambas plantas. La pestaña Gestion aplica R1 al bombeo y R2 al tanque. Las dos vistas comparten proceso y estado.",
+      "enlaces":{"Tablero":"http://localhost:1880/dashboard/planta","Editor":"http://localhost:1880"},
+      "pruebas":[["http",1880]],
+      "vistas":[{"id":"gestion", "nivel":"3", "titulo":"Gestión · R1/R2", "icono":"reglas", "resumen":"MQTT · HTTP JSON-RPC", "abrir":"Editor"}]
+    },
+    {
+      "id":"odoo", "titulo":"Odoo 17", "nombre":"Odoo 17 (Mantenimiento)",
+      "nivel":"4", "planta":0, "icono":"empresa", "tipo":"Docker",
+      "contenedores":["odoo","odoo-db"], "ip":"172.28.0.60", "resumen":"HTTP · PostgreSQL",
+      "funcion":"Mantenimiento recibe las solicitudes de las reglas de Node-RED. La base de datos se ejecuta en odoo-db.",
+      "protocolos":["HTTP/JSON-RPC · servidor en 8069", "PostgreSQL · puerto interno 5432"],
+      "enlaces":{"Web":"http://localhost:8069"}, "pruebas":[["http",8069]]
+    }
+  ],
+  "conexiones": [
+    {"de":"planta-sim","a":"plc-bombeo","texto":"Modbus TCP :5020"},
+    {"de":"plc-bombeo","a":"opcua-py","texto":"Modbus TCP :502","medio":"Ethernet"},
+    {"de":"opcua-py","a":"opcua-explorer","texto":"OPC UA :4840","tipo":"consulta"},
+    {"de":"opcua-py","a":"node-red","texto":"OPC UA :4840"},
+    {"de":"planta-tanque","a":"heltec","texto":"Serie USB 115200"},
+    {"de":"heltec","a":"gateway","texto":"LoRaWAN"},
+    {"de":"gateway","a":"chirpstack","texto":"UDP 1700","medio":"Semtech"},
+    {"de":"chirpstack","a":"mosquitto","texto":"MQTT","topicos":["application/+/device/+/event/up"]},
+    {"de":"mosquitto","a":"node-red","texto":"MQTT","topicos":["application/+/device/+/event/up"]},
+    {"de":"node-red","a":"mosquitto","texto":"MQTT","tipo":"publicacion","topicos":["planta/bombeo/*","planta/lorawan/*","planta/erp/solicitud"]},
+    {"de":"node-red","a":"gestion","texto":"Interno"},
+    {"de":"gestion","a":"odoo","texto":"HTTP JSON-RPC"}
+  ]
+}

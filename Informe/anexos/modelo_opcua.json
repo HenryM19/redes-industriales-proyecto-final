@@ -1,0 +1,97 @@
+{
+  "servidor": {
+    "nombre": "Lab OPC UA Python",
+    "endpoint": "opc.tcp://0.0.0.0:4840/lab/",
+    "namespace": "http://lab.local",
+    "ciclo_ms": 1000,
+    "seguridad": {
+      "none": true,
+      "politicas": [],
+      "usuarios": []
+    }
+  },
+  "objetos": [
+    {
+      "nombre": "Bombeo",
+      "icono": "valve",
+      "variables": [
+        {
+          "nombre": "Bomba",
+          "tipo": "UInt16",
+          "valor": 0,
+          "escribible": false,
+          "icono": "pump",
+          "unidad": "",
+          "sim": {
+            "forma": "modbus",
+            "host": "172.28.0.10",
+            "puerto": 502,
+            "unit": 1,
+            "tabla": "hr",
+            "direccion": 1,
+            "escala": 1.0
+          },
+          "rango": null
+        },
+        {
+          "nombre": "Presion",
+          "tipo": "UInt16",
+          "valor": 0,
+          "escribible": false,
+          "icono": "gauge",
+          "unidad": "cuentas",
+          "sim": {
+            "forma": "modbus",
+            "host": "172.28.0.10",
+            "puerto": 502,
+            "unit": 1,
+            "tabla": "hr",
+            "direccion": 0,
+            "escala": 1.0
+          },
+          "rango": [
+            0.0,
+            1023.0
+          ]
+        },
+        {
+          "nombre": "Orden",
+          "tipo": "UInt16",
+          "valor": 0,
+          "escribible": false,
+          "icono": "led",
+          "unidad": "",
+          "sim": {
+            "forma": "modbus",
+            "host": "172.28.0.10",
+            "puerto": 502,
+            "unit": 1,
+            "tabla": "hr",
+            "direccion": 4,
+            "escala": 1.0
+          },
+          "rango": null
+        },
+        {
+          "nombre": "Alarma",
+          "tipo": "UInt16",
+          "valor": 0,
+          "escribible": false,
+          "icono": "bell",
+          "unidad": "",
+          "sim": {
+            "forma": "modbus",
+            "host": "172.28.0.10",
+            "puerto": 502,
+            "unit": 1,
+            "tabla": "hr",
+            "direccion": 5,
+            "escala": 1.0
+          },
+          "rango": null
+        }
+      ],
+      "metodo_reset": false
+    }
+  ]
+}

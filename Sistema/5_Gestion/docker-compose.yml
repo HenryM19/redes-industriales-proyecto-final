@@ -1,0 +1,53 @@
+# =====================================================================
+# CAPA 5 · GESTION (ERP) - Proyecto final, Redes de Comunicacion Industrial
+# DEET - Universidad de Cuenca
+#
+# Odoo 17 con la aplicacion Mantenimiento. Recibe de Node-RED (capa 3) las solicitudes
+# de mantenimiento correctivo cuando hay alarma (reglas R1 bomba y R2 tanque).
+#
+#   odoo-db   PostgreSQL 15, base de datos de Odoo. Solo la ve Odoo (red interna del proyecto).
+#   odoo      Odoo 17. Se une a planta-net (172.28.0.60) para que Node-RED lo llame como
+#             http://odoo:8069, y publica el puerto 8069 en el PC (como pide la guia).
+#
+# Primera vez: docker compose up -d   y luego   py -3.13 odoo_setup.py
+#              (crea la base «banco», instala Mantenimiento y crea los equipos EB-01 y TR-01)
+# Entorno de laboratorio: contraseñas definidas en .env, NO exponer fuera de la red del banco.
+# =====================================================================
+name: planta-gestion
+
+networks:
+  planta-net:
+    external: true
+    name: planta-net
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:
+
+services:
+  odoo-db:
+    image: postgres:15
+    container_name: odoo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: "${ODOO_DB_PASSWORD:?defina ODOO_DB_PASSWORD en el archivo .env}"
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:17.0
+    container_name: odoo
+    restart: unless-stopped
+    depends_on: [odoo-db]
+    environment:
+      HOST: odoo-db
+      USER: odoo
+      PASSWORD: "${ODOO_DB_PASSWORD:?defina ODOO_DB_PASSWORD en el archivo .env}"
+    volumes:
+      - odoo-web-data:/var/lib/odoo
+    ports: ["8069:8069"]
+    networks:
+      default: {}                        # red interna del proyecto: aqui esta odoo-db
+      planta-net: { ipv4_address: 172.28.0.60 }

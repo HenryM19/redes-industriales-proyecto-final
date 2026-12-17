@@ -1,0 +1,29 @@
+# =====================================================================
+# COMUNICACIONES (LoRaWAN) - Proyecto final, Redes de Comunicacion Industrial
+# DEET - Universidad de Cuenca
+#
+# La pila de ChirpStack (servidor, gateway-bridge, mosquitto, postgres, redis) NO se copia aqui:
+# ya existe y esta en ..\..\ChirpStack (sin datos ni claves).
+# Se levanta con:   docker compose -f ..\..\ChirpStack\docker-compose.yml up -d
+#   ChirpStack web  http://localhost:8081      broker MQTT  localhost:1884      gateway UDP 1700
+#
+# LoRaWAN se hace con HARDWARE REAL (nodo del tanque + gateway): este sistema NO lo simula.
+# Lo unico que hay aqui es un nodo simulado OPCIONAL, apagado por defecto (perfil «simulador»),
+# solo para probar Node-RED u Odoo cuando no hay hardware a mano. Para usarlo:
+#   docker compose --profile simulador up -d --build      (y para quitarlo: docker compose down)
+# No usa planta-net: sale al broker publicado en el PC (host.docker.internal).
+# =====================================================================
+name: planta-comunicaciones
+
+services:
+  nodo-tanque-sim:
+    profiles: ["simulador"]      # no arranca con un «up» normal
+    build: ./nodo-tanque-sim
+    container_name: nodo-tanque-sim
+    restart: unless-stopped
+    environment:
+      BROKER: "host.docker.internal"
+      PUERTO: "1884"
+      PERIODO: "5"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

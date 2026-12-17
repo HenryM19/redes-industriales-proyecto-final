@@ -1,0 +1,77 @@
+# =====================================================================
+# CAPA 3 · SUPERVISION (SCADA / HMI) - Proyecto final, Redes de Comunicacion Industrial
+# DEET - Universidad de Cuenca
+#
+# Que hay aqui:
+#   opcua-py        servidor OPC UA. Lee el PLC por Modbus (172.28.0.10:502, HR0/1/4/5)
+#                   y lo publica como el objeto Bombeo (solo lectura).
+#   opcua-explorer  editor web de opcua-py (modelo.json -> server.py) y cliente OPC UA.
+#   node-red        tablero «Planta» y reglas de integracion (capa 5, Odoo).
+#
+# Red: planta-net (172.28.0.0/24) la crea 1_Proceso; aqui solo se une a ella.
+#      Levantar primero 1_Proceso y 2_Control.
+#
+# Puertos publicados en el PC  ->  contenedor
+#   4950 -> 4840   OPC UA (UaExpert: opc.tcp://localhost:4950/lab/). El 4840 del PC lo ocupa
+#                  otro programa (OPC UA Local Discovery Server, servicio UALDS). Windows tambien
+#                  reserva rangos de puertos que cambian en cada arranque (netsh int ipv4 show
+#                  excludedportrange protocol=tcp); si Docker dice «ports are not available»,
+#                  elegir un puerto fuera de esos rangos:  $env:OPCUA_PUERTO=4960; docker compose up -d
+#                  Con el servicio UALDS detenido se puede usar 4840, como pide la guia.
+#   8600 -> 8600   Explorador OPC UA (http://localhost:8600)
+#   1880 -> 1880   Node-RED (http://localhost:1880)
+# =====================================================================
+name: planta-supervision
+
+networks:
+  planta-net:
+    external: true
+    name: planta-net
+
+services:
+  opcua-py:
+    build: ./opcua
+    container_name: opcua-py
+    restart: unless-stopped
+    volumes:
+      - ./opcua:/app:ro                  # server.py lo genera el explorador: basta reiniciar, sin reconstruir
+      - ./opcua/certs:/app/certs         # certificado del servidor (solo si se activan politicas cifradas)
+    ports: ["${OPCUA_PUERTO:-4950}:4840"]   # puerto del PC: ver nota en la cabecera
+    networks:
+      planta-net: { ipv4_address: 172.28.0.21 }
+
+  opcua-explorer:
+    build: ./opcua-explorer
+    container_name: opcua-explorer
+    restart: unless-stopped
+    environment:
+      TZ: "America/Guayaquil"
+    volumes:
+      - ./opcua:/app/opcua               # modelo.json y server.py: el editor los escribe
+      - ./captures:/app/captures         # capturas .pcap para Wireshark
+      - /var/run/docker.sock:/var/run/docker.sock   # solo para «Guardar y reiniciar opcua-py»
+    ports: ["8600:8600"]
+    depends_on: [opcua-py]
+    networks:
+      planta-net: { ipv4_address: 172.28.0.22 }
+
+  node-red:
+    build: ./nodered                     # imagen oficial + nodos de tablero y OPC UA
+    container_name: node-red
+    restart: unless-stopped
+    environment:
+      TZ: "America/Guayaquil"
+      # Datos de Odoo para las reglas R1/R2 (capa 5). Odoo esta en planta-net con el nombre «odoo».
+      ODOO_URL: "http://odoo:8069"
+      ODOO_DB: "banco"
+      ODOO_USER: "${ODOO_USER:-admin}"
+      ODOO_PASS: "${ODOO_PASS:?defina ODOO_PASS en el archivo .env}"
+      EQUIPO_BOMBA_ID: "1"               # ids que imprime 5_Gestion/odoo_setup.py
+      EQUIPO_TANQUE_ID: "2"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # para llegar al mosquitto de ChirpStack publicado en el PC (1884)
+    volumes:
+      - ./nodered-data:/data             # flujos en disco local
+    ports: ["1880:1880"]
+    networks:
+      planta-net: { ipv4_address: 172.28.0.52 }

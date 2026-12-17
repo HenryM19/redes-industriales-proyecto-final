@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador Modbus · ot-lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="brandbar"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<header>
+  <img class="logo" src="marca/logo_ucuenca_blanco.png" alt="Universidad de Cuenca">
+  <div class="htxt">
+    <div class="kicker">Informática Industrial · Taller 5 · Bloque 1 · Modbus TCP · prácticas 1a y 1b</div>
+    <h1>Explorador Modbus</h1>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chip-session">sin sesión</span>
+    <span class="chip" id="chip-plc">OpenPLC ?</span>
+    <span class="chip" id="chip-capture">Captura</span>
+    <button class="chip btnchip" id="btn-layout-reset" title="Vuelve a colocar todos los bloques en su sitio">⟲ disposición</button>
+    <span class="chip zoom" title="Zoom de esta ventana (no afecta a las demás) · Cmd/Ctrl + − 0"><button id="zoom-out">−</button><b id="zoom-val">100 %</b><button id="zoom-in">+</button></span>
+  </div>
+  <img class="banda" src="marca/banda_modulos_oscuro.png" alt="">
+</header>
+
+<div id="solo"></div>
+<main id="main">
+<section class="left" id="left" data-drop="left">
+  <div class="panel" id="esc-panel" data-block="esc" data-title="Escenario">
+    <div class="lbl row"><span id="esc-title">Escenario · por niveles CIM (Clase 2)</span><span class="sp"></span><span id="esc-meta" class="mono gr"></span><button class="btn mini" id="btn-esc-detail">Detalle</button><button class="hidden" id="btn-esc"></button></div>
+
+    <svg id="esc-cim" viewBox="0 0 1240 430" class="esc cim" aria-label="Escenario por niveles CIM: supervisión, control y campo">
+      <defs>
+        <marker id="cm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#002856"/></marker>
+        <marker id="cr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#A51008"/></marker>
+        <marker id="cg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#6F6F6F"/></marker>
+      </defs>
+      <!-- bandas de nivel -->
+      <rect class="lvl l2" x="10" y="10" width="1220" height="130" rx="6"/>
+      <rect class="lvl l1" x="10" y="150" width="1220" height="130" rx="6"/>
+      <rect class="lvl l0" x="10" y="290" width="1220" height="130" rx="6"/>
+      <text class="ln" x="30" y="42">NIVEL 2 · SUPERVISIÓN</text><text class="ls" x="30" y="66">SCADA / HMI · ver y comandar</text><text class="lt" x="30" y="90">escala: segundos</text><text class="ls" x="30" y="118">decisiones de operación</text>
+      <text class="ln" x="30" y="182">NIVEL 1 · CONTROL</text><text class="ls" x="30" y="206">PLC · ejecutar la lógica</text><text class="lt" x="30" y="230">escala: milisegundos</text><text class="ls" x="30" y="258">ciclo de 100 ms, sin perder periodo</text>
+      <text class="ln" x="30" y="322">NIVEL 0 · CAMPO</text><text class="ls" x="30" y="346">sensores y actuadores · medir y actuar</text><text class="lt" x="30" y="370">escala: µs – ms</text><text class="ls" x="30" y="398">bits y medidas: DI · coils · IR · HR</text>
+
+      <!-- equipos -->
+      <g data-node="explorer" class="node"><rect class="ct ex" x="330" y="30" width="300" height="90" rx="8"/><text class="n" x="480" y="62" text-anchor="middle">modbus-explorer</text><text class="s" x="480" y="86" text-anchor="middle">esta web · maestro pymodbus</text><text class="s" x="480" y="108" text-anchor="middle">172.28.0.40 · localhost:8500</text></g>
+      <text class="ls g" x="1210" y="118" text-anchor="end">también aquí: Ignition :8088 · FUXA :1881 · Node-RED :1880</text>
+      <g data-node="plc" class="node"><rect class="ct" x="330" y="170" width="300" height="90" rx="8"/><text class="n" x="480" y="202" text-anchor="middle">openplc</text><text class="s" x="480" y="226" text-anchor="middle">PLC · maestro del campo · esclavo :502</text><text class="s" x="480" y="248" text-anchor="middle">172.28.0.10 · panel :8080</text></g>
+      <g data-node="sim" class="node"><rect class="ct sl" x="330" y="310" width="300" height="90" rx="8"/><text class="n" x="480" y="342" text-anchor="middle">modbus-sim · tablero</text><text class="s" x="480" y="366" text-anchor="middle">campo simulado: pulsador, LED, T, CO₂…</text><text class="s" x="480" y="388" text-anchor="middle">172.28.0.30 · :5020 · esclavo</text></g>
+
+      <!-- fronteras y protocolos -->
+      <path class="mb" data-link="ex-plc" d="M450 120 V166"/><path class="mb up" data-link="ex-plc" d="M510 166 V120"/>
+      <text class="ll" data-link="ex-plc" x="526" y="150">Modbus TCP :502 · a petición</text>
+      <path class="mb" data-link="plc-sim" d="M450 260 V306"/><path class="mb up" data-link="plc-sim" d="M510 306 V260"/>
+      <text class="ll" data-link="plc-sim" x="526" y="290">Modbus TCP :5020 · cada 100 ms</text>
+      <path class="mb dash" data-link="ex-sim" d="M630 75 H800 V355 H634"/>
+      <text class="ll" data-link="ex-sim" x="814" y="208">Modbus TCP :5020</text><text class="ll g" x="814" y="230">maestro directo al campo</text><text class="ll g" x="814" y="252">(práctica 1a · sin PLC)</text>
+
+      <!-- regla de lectura -->
+      <text class="rule" x="1210" y="48" text-anchor="end">↓ baja la orden · consigna, arranque</text>
+      <text class="rule" x="1210" y="72" text-anchor="end">FC 05 · 06 · 15 · 16</text>
+      <text class="rule" x="1210" y="340" text-anchor="end">↑ sube el dato · estado, medidas</text>
+      <text class="rule" x="1210" y="364" text-anchor="end">FC 01 · 02 · 03 · 04</text>
+      <text class="rule g" x="1210" y="200" text-anchor="end">al bajar: más frecuencia</text>
+      <text class="rule g" x="1210" y="224" text-anchor="end">y más tiempo real</text>
+      <g id="cim-fx"></g>
+    </svg>
+    <svg id="esc" viewBox="0 0 1240 560" class="esc" aria-label="Escenario: laptop, red Docker ot-lab y contenedores">
+      <defs>
+        <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#002856"/></marker>
+        <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#6F6F6F"/></marker>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#A51008"/></marker>
+      </defs>
+      <rect class="host" x="10" y="10" width="1220" height="540" rx="6"/>
+      <text class="hl" x="30" y="40">SU LAPTOP · HOST</text><text class="hs" x="270" y="40">macOS · Windows (WSL) · Linux</text>
+
+      <g class="ap-g" id="esc-browser"><rect class="ap" x="30" y="60" width="300" height="70" rx="6"/><text class="n g" x="180" y="90" text-anchor="middle">Navegador</text><text class="s" x="180" y="116" text-anchor="middle">localhost:8500 · :8080</text></g>
+      <g class="ap-g"><rect class="ap" x="350" y="60" width="270" height="70" rx="6"/><text class="n g" x="485" y="90" text-anchor="middle">Terminal</text><text class="s" x="485" y="116" text-anchor="middle">docker compose · wireshark</text></g>
+      <g class="ap-g" id="esc-json"><rect class="ap" x="640" y="60" width="280" height="70" rx="6"/><text class="n g" x="780" y="90" text-anchor="middle">modbus/server.json</text><text class="s" x="780" y="116" text-anchor="middle">archivo en su disco</text></g>
+      <g class="ap-g" id="esc-cap"><rect class="ap" x="940" y="60" width="270" height="70" rx="6"/><text class="n g" x="1075" y="90" text-anchor="middle">captures/</text><text class="s" x="1075" y="116" text-anchor="middle">.pcap → Wireshark</text></g>
+
+      <rect class="dk" x="30" y="160" width="1180" height="370" rx="6"/>
+      <text class="hl" x="50" y="188">DOCKER · RED BRIDGE ot-lab</text><text class="hs" x="420" y="188">172.28.0.0/24</text>
+
+      <g id="esc-explorer" data-node="explorer"><rect class="ct ex" x="60" y="220" width="300" height="130" rx="8"/>
+        <text class="n" x="210" y="252" text-anchor="middle">modbus-explorer</text>
+        <text class="s" x="210" y="278" text-anchor="middle">172.28.0.40 · :8500</text>
+        <text class="r" x="210" y="304" text-anchor="middle">MAESTRO · esta web · pymodbus</text>
+        <text class="s" x="210" y="330" text-anchor="middle">tcpdump → captures/</text></g>
+
+      <g id="esc-sim" data-node="sim"><rect class="ct sl" x="880" y="220" width="300" height="130" rx="8"/>
+        <text class="n" x="1030" y="252" text-anchor="middle">modbus-sim</text>
+        <text class="s" x="1030" y="278" text-anchor="middle">172.28.0.30 · :5020</text>
+        <text class="r" x="1030" y="304" text-anchor="middle">ESCLAVO</text>
+        <text class="s" x="1030" y="330" text-anchor="middle">oitc/modbus-server</text></g>
+
+      <g id="esc-plc" data-node="plc"><rect class="ct" x="470" y="390" width="300" height="130" rx="8"/>
+        <text class="n" x="620" y="422" text-anchor="middle">openplc</text>
+        <text class="s" x="620" y="448" text-anchor="middle">172.28.0.10 · :502 · :8080</text>
+        <text class="r" x="620" y="474" text-anchor="middle">MAESTRO del simulador</text>
+        <text class="s" x="620" y="500" text-anchor="middle">esclavo interno :502 · panel web</text></g>
+
+      <path class="wb" id="l-browser" d="M180 130 V216"/><text class="ll g" x="192" y="152">:8500 publicado</text>
+      <path class="wb" d="M300 130 V150 H620 V386"/><text class="ll g" x="470" y="146" text-anchor="middle">:8080 publicado</text>
+      <path class="bm" id="l-json" d="M780 130 V150 H1030 V216"/><text class="ll g" x="905" y="146" text-anchor="middle">bind mount</text>
+      <path class="bm" id="l-cap" d="M1075 130 V150 H1190 V340 H380 V300 H364"/><text class="ll g" x="1200" y="250" transform="rotate(90 1200 250)" text-anchor="middle">.pcap</text>
+      <path class="mb" id="l-ex-sim" data-link="ex-sim" d="M360 270 L876 270"/><text class="ll" id="t-ex-sim" data-link="ex-sim" x="618" y="262" text-anchor="middle">FC 01–16 · a petición</text>
+      <path class="mb" id="l-ex-plc" data-link="ex-plc" d="M300 350 L520 390"/><text class="ll" id="t-ex-plc" data-link="ex-plc" x="372" y="392" text-anchor="middle">pymodbus :502</text>
+      <path class="mb" id="l-plc-sim" data-link="plc-sim" d="M770 440 L900 350"/><text class="ll" id="t-plc-sim" data-link="plc-sim" x="900" y="420" text-anchor="middle">FC 02·15·04·03 · cada 100 ms</text>
+      <path class="wb" id="l-ex-http" d="M360 320 C 420 320, 420 410, 466 410"/><text class="ll g" x="440" y="366" text-anchor="middle">HTTP :8080</text>
+      <g id="esc-fx"></g>
+    </svg>
+    <div class="legend"><span><i class="sw azul"></i>Modbus TCP · el protocolo que cruza cada frontera</span><span><i class="sw gris"></i>puertos publicados · bind mounts · HTTP (vista Detalle)</span><span class="gr">los enlaces se iluminan con lo que está ocurriendo: sesión pymodbus, sondeo del PLC, captura</span></div>
+  </div>
+  <div class="panel" data-block="tablero" data-title="Tablero">
+    <div class="lbl row">
+      <span>Tablero ·</span>
+      <select id="tablero"></select>
+      <span class="sp"></span>
+      <span id="dg-target" class="mono gr">sin conexión</span>
+    </div>
+    <svg id="dg" viewBox="0 0 870 500" class="dg">
+      <defs>
+        <marker id="cra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#002856"/></marker>
+        <marker id="crr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#A51008"/></marker>
+      </defs>
+      <g id="dg-static"></g>
+      <g id="dg-cards"></g>
+      <g id="dg-fx"></g>
+    </svg>
+    <div class="legend">
+      <span><i class="sw azul"></i>cable azul · <b>R</b> solo lectura: discrete inputs e input registers · el maestro solo lee (FC 02 · 04) · los datos viajan en la <b>Response</b></span>
+      <span><i class="sw rojo"></i>cable rojo · <b>R/W</b> lectura y escritura: coils y holding registers · el maestro lee (FC 01 · 03) y escribe (FC 05 · 06 · 15 · 16) · al escribir, los datos viajan en la <b>Query</b></span>
+      <span class="gr">clave JSON = dirección pymodbus + 1 · SCADA 40001 = dirección 0</span>
+    </div>
+  </div>
+
+  <div class="panel" id="frames-panel" data-block="frames" data-title="Última operación · tramas">
+    <div class="lbl row"><span>Última operación · tramas reales (MBAP + PDU)</span><span class="sp"></span><span id="op-meta" class="mono gr"></span></div>
+    <pre class="code term" id="pyline">&gt;&gt;&gt; <span class="c"># conecte y ejecute una operación: aquí verá la línea pymodbus equivalente</span></pre>
+    <div id="op-banner" class="banner hidden"></div>
+    <div class="frames">
+      <div class="frame" id="frame-query"><h4>Query · maestro → esclavo</h4><div class="fbody gr">—</div></div>
+      <div class="frame" id="frame-response"><h4>Response · esclavo → maestro</h4><div class="fbody gr">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel" data-block="log" data-title="Tabla a entregar">
+    <div class="lbl row"><span>Tabla a entregar · dos filas por transacción: Query y Response</span><span class="sp"></span>
+      <button class="btn mini" id="btn-csv">Exportar CSV</button><button class="btn mini gris" id="btn-clear">Vaciar</button></div>
+    <div class="tscroll"><table class="tabla" id="log">
+      <thead><tr><th>#</th><th>Hora</th><th>Trama</th><th>FC</th><th>Función</th><th>Dir</th><th>PDU</th><th>Datos</th><th>ms</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+</section>
+
+<aside class="right" id="right">
+  <div class="rail" id="rail">
+    <button class="rb pin" id="rail-pin" title="Volver a la vista fija de dos columnas">⇤ fijar</button>
+    <button class="rb" data-railtab="tjson">Modbus server</button>
+    <button class="rb" data-railtab="t1a">pymodbus</button>
+    <button class="rb" data-railtab="t1b">OpenPLC</button>
+    <button class="rb" data-railtab="tws">Wireshark</button>
+  </div>
+  <div class="rbody">
+  <nav class="tabs">
+    <button data-tab="tjson" class="on">Modbus server<small>ESCLAVO · responde</small></button>
+    <button data-tab="t1a">pymodbus<small>MAESTRO · pregunta</small></button>
+    <button data-tab="t1b">OpenPLC<small>MAESTRO del campo · ESCLAVO :502</small></button>
+    <button data-tab="tws">Wireshark<small>OBSERVADOR · captura</small></button>
+    <a class="tabopen" id="btn-tab-open" href="?panel=1" target="_blank" rel="noopener" title="Abrir este panel completo (Modbus server, pymodbus, OpenPLC, Wireshark) en una pestaña nueva del navegador">↗ pestaña</a>
+    <button class="tabopen" id="btn-drawer" title="Convertir estas pestañas en un panel lateral que se oculta solo">⇥ auto</button>
+  </nav>
+
+  <div class="tab on" id="tjson" data-drop="tjson">
+    <div class="box" data-block="ms-editor" data-title="Modbus server · editor">
+      <h3>Modbus server · <code>modbus-sim</code> · editor del tablero</h3>
+      <div class="frow wrap">
+        <label>Título <input id="ed-title" value="Mi tablero" class="w190"></label>
+        <label>Log <select id="ed-log"><option>DEBUG</option><option>INFO</option></select></label>
+        <label class="chk"><input type="checkbox" id="ed-init" checked> direcciones no declaradas responden 0</label>
+      </div>
+      <div class="frow wrap">
+        <span class="gr">Cargar:</span>
+        <button class="btn mini gris" data-preset="lam31">Lámina 31</button>
+        <button class="btn mini gris" data-preset="lam30">Lámina 30</button>
+        <button class="btn mini gris" data-preset="lam21">Lámina 21</button>
+        <button class="btn mini gris" id="btn-ed-fromjson">server.json actual</button>
+        <button class="btn mini gris" id="btn-ed-empty">Vacío</button>
+      </div>
+      <div class="edcols">
+        <div><div class="lbl">Entradas · campo → PLC <input id="ed-left" class="w190 mini-in" value="CAMPO · ENTRADAS"></div>
+          <div class="edlist" id="ed-inputs"></div>
+          <div class="frow"><button class="btn mini" data-add="di">+ Entrada digital (DI)</button><button class="btn mini" data-add="ir">+ Input register</button></div></div>
+        <div><div class="lbl">Salidas y parámetros · PLC → campo <input id="ed-right" class="w190 mini-in" value="SALIDAS Y PARÁMETROS"></div>
+          <div class="edlist" id="ed-outputs"></div>
+          <div class="frow"><button class="btn mini rojo" data-add="coils">+ Coil</button><button class="btn mini rojo" data-add="hr">+ Holding register</button></div></div>
+      </div>
+      <p class="note">La dirección se asigna por orden dentro de cada tabla (DI 0, 1…; coil 0, 1…). Clave JSON = dirección + 1. Los cambios se ven al instante en el tablero de la izquierda; <b>Guardar</b> escribe <code>modbus/server.json</code> (y <code>tablero.json</code>); <b>reiniciar</b> aplica en el simulador (lo escrito con FC 05/06/15/16 se pierde).</p>
+      <div class="frow wrap">
+        <button class="btn" id="btn-ed-save">Guardar server.json</button>
+        <button class="btn rojo" id="btn-ed-apply">Guardar y reiniciar modbus-sim</button>
+        <span class="sp"></span><span id="ed-status" class="mono gr"></span>
+      </div>
+    </div>
+    <div class="box" data-block="ms-json" data-title="registers generado">
+      <h3>«registers» generado · lo que carga el esclavo</h3>
+      <pre class="code small" id="json-snippet"></pre>
+      <span id="json-meta" class="hidden"></span><button id="btn-json" class="hidden"></button>
+      <table class="tabla small" id="json-table"><thead><tr><th>Tabla</th><th>Acceso</th><th>Clave JSON</th><th>Dir pymodbus</th><th>SCADA</th><th>Valor en disco</th></tr></thead><tbody></tbody></table>
+      <div class="banner ok" id="offset-note"><b>Comprobación 0-based / 1-based:</b> <span>pendiente…</span></div>
+    </div>
+  </div>
+<div class="tab" id="t1a" data-drop="t1a">
+    <div class="box" data-block="s-session" data-title="Sesión">
+      <h3>1 · Sesión · <code>ModbusTcpClient</code></h3>
+      <div class="frow">
+        <select id="target"></select>
+      </div>
+      <div class="frow custom hidden" id="custom-row">
+        <input id="host" placeholder="host" value="172.28.0.30"><input id="port" type="number" placeholder="puerto" value="5020" class="w90">
+      </div>
+      <div class="frow">
+        <label>Unit ID <input id="unit" type="number" value="1" min="0" max="255" class="w70"></label>
+        <span class="sp"></span>
+        <button class="btn" id="btn-connect">Conectar</button>
+        <button class="btn gris" id="btn-disconnect">Cerrar</button>
+      </div>
+      <p class="note" id="target-note"></p>
+    </div>
+
+    <div class="box" data-block="s-read" data-title="Leer">
+      <h3>2 · Leer · FC 01 · 02 · 03 · 04</h3>
+      <div class="frow wrap fcs" id="read-fc">
+        <label><input type="radio" name="rt" value="coils"> <b>FC 01</b> · coils</label>
+        <label><input type="radio" name="rt" value="di"> <b>FC 02</b> · discrete inputs</label>
+        <label><input type="radio" name="rt" value="hr"> <b>FC 03</b> · holding reg.</label>
+        <label><input type="radio" name="rt" value="ir" checked> <b>FC 04</b> · input reg.</label>
+      </div>
+      <div class="frow">
+        <label>dir <input id="r-addr" type="number" value="0" min="0" class="w80"></label>
+        <label>count <input id="r-count" type="number" value="4" min="1" max="125" class="w80"></label>
+        <span class="sp"></span><button class="btn" id="btn-read">Leer</button>
+      </div>
+    </div>
+
+    <div class="box" data-block="s-write" data-title="Escribir">
+      <h3>3 · Escribir · FC 05 · 06 · 15 · 16</h3>
+      <div class="frow wrap fcs" id="write-fc">
+        <label><input type="radio" name="wt" value="coil"> <b>FC 05</b> · un coil</label>
+        <label><input type="radio" name="wt" value="register" checked> <b>FC 06</b> · un registro</label>
+        <label><input type="radio" name="wt" value="coils"> <b>FC 15</b> · varios coils</label>
+        <label><input type="radio" name="wt" value="registers"> <b>FC 16</b> · varios registros</label>
+      </div>
+      <div class="frow">
+        <label>dir <input id="w-addr" type="number" value="3" min="0" class="w80"></label>
+        <label>valor(es) <input id="w-val" value="75" class="w190" placeholder="75 · T,F,T · 240,550"></label>
+        <span class="sp"></span><button class="btn rojo" id="btn-write">Escribir</button>
+      </div>
+      <div class="wprev" id="w-preview"></div>
+      <p class="note">Bits: <code>T</code>/<code>F</code>, <code>1</code>/<code>0</code>. Con FC 15 / 16 escriba <b>un valor por coil o registro, separados por coma</b>: el primero va a <code>dir</code>, el segundo a <code>dir+1</code>… y la cantidad (count) es el número de valores. Pruebe <code>70000</code> o <code>-5</code> y mire quién se queja.</p>
+    </div>
+
+    <div class="box" data-block="s-steps" data-title="Reto de la lámina">
+      <h3>4 · Reto de la lámina · pasos</h3>
+      <div class="steps" id="steps"></div>
+    </div>
+
+    <div class="box" data-block="s-poll" data-title="Sondeo continuo">
+      <h3>5 · Sondeo continuo · como el runtime de OpenPLC</h3>
+      <div class="frow">
+        <label>cada <select id="poll-ms"><option value="100">100 ms</option><option value="250">250 ms</option><option value="500" selected>500 ms</option><option value="1000">1 s</option><option value="2000">2 s</option></select></label>
+        <span class="sp"></span>
+        <button class="btn" id="btn-poll">Iniciar sondeo</button>
+      </div>
+      <p class="note">Lee en bloque todas las tablas del tablero (una Query por tabla, como un ciclo de OpenPLC). Con la captura activa verá el periodo en Wireshark.</p>
+    </div>
+  </div>
+
+  <div class="tab" id="t1b" data-drop="t1b">
+    <div class="box" data-block="plc-status" data-title="OpenPLC · runtime">
+      <h3>OpenPLC · estado del runtime</h3>
+      <div class="frow">
+        <span id="plc-status" class="mono gr">consultando…</span><span class="sp"></span>
+        <button class="btn mini" id="btn-plc-refresh">Actualizar</button>
+        <button class="btn mini" id="btn-plc-start">Start PLC</button>
+        <button class="btn mini gris" id="btn-plc-stop">Stop PLC</button>
+      </div>
+      <div class="frow">
+        <a class="btn" href="http://localhost:8080" target="_blank" rel="noopener">Panel OpenPLC ↗</a>
+        <a class="btn rojo" id="btn-plc-monitor-ext" href="http://localhost:8080/monitoring" target="_blank" rel="noopener">Monitoring de OpenPLC ↗</a>
+      </div>
+      <p class="note">Usuario <code>openplc</code> / <code>openplc</code>. Esta web habla con el panel por dentro de la red Docker (<code>172.28.0.10:8080</code>) y hace por usted los clics de las láminas 33–35.</p>
+    </div>
+
+    <div class="box" data-block="plc-program" data-title="Autoprogramación">
+      <h3>Autoprogramación · subir, compilar y arrancar el programa</h3>
+      <div class="frow">
+        <label>Plantilla <select id="plc-prog"></select></label>
+        <label>Nombre <input id="plc-name" value="monito" class="w120"></label>
+      </div>
+      <textarea id="plc-st" class="st" spellcheck="false" rows="14"></textarea>
+      <div class="frow">
+        <button class="btn rojo" id="btn-plc-setup">Preparar todo (1b)</button>
+        <button class="btn" id="btn-plc-program">Solo programar</button>
+        <label class="chk"><input type="checkbox" id="plc-autostart" checked> Start PLC al terminar</label>
+      </div>
+      <p class="note"><b>Preparar todo</b> = Modbus Server en 502 + Slave Device <code>modbus-sim</code> (Start 0 · DI 2 · coils 2 · IR 2 · HR-R 2 · HR-W 0) + Upload del programa + compilación + Start PLC. <b>Solo programar</b> = Upload + compilar (+ Start). La plantilla SFC es Grafcet textual: etapas <code>STEP</code> y <code>TRANSITION</code>, acciones con cualificador <code>N</code>.</p>
+      <pre class="code term small hidden" id="plc-log"></pre>
+    </div>
+
+    <div class="box" data-block="plc-devices" data-title="Slave Devices">
+      <h3>Slave Devices · el PLC como maestro del simulador</h3>
+      <table class="tabla small" id="plc-devices"><thead><tr><th>Nombre</th><th>Tipo</th><th>DI</th><th>Coils</th><th>IR</th><th>HR</th><th></th></tr></thead><tbody></tbody></table>
+      <details class="dev">
+        <summary>Añadir / sustituir esclavo con otros tamaños (tableros de las láminas 30–31)</summary>
+        <div class="frow wrap">
+          <label>Nombre <input id="dv-name" value="modbus-sim" class="w120"></label>
+          <label>IP <input id="dv-ip" value="172.28.0.30" class="w120"></label>
+          <label>Puerto <input id="dv-port" type="number" value="5020" class="w80"></label>
+          <label>ID <input id="dv-id" type="number" value="1" class="w60"></label>
+        </div>
+        <div class="frow wrap sizes">
+          <label>DI <input id="dv-di" type="number" value="2" class="w60"></label>
+          <label>Coils <input id="dv-co" type="number" value="2" class="w60"></label>
+          <label>IR <input id="dv-ir" type="number" value="2" class="w60"></label>
+          <label>HR-Read <input id="dv-hr" type="number" value="2" class="w60"></label>
+          <label>HR-Write <input id="dv-hw" type="number" value="0" class="w60"></label>
+          <span class="sp"></span><button class="btn mini" id="btn-dv-add">Guardar esclavo</button>
+        </div>
+        <p class="note">Start Address siempre 0 (lámina 34). HR-Write &gt; 0 sin lógica que asigne <code>%QW100</code> escribe ceros cada 100 ms y pisa la consigna.</p>
+      </details>
+    </div>
+
+    <div class="box" data-block="plc-monitor" data-title="Monitoring">
+      <h3>Monitoring · dentro de esta web</h3>
+      <div class="frow">
+        <button class="btn" id="btn-mon-toggle">▶ Iniciar monitoreo</button>
+        <label>cada <select id="mon-ms"><option value="500">0,5 s</option><option value="1000" selected>1 s</option><option value="2000">2 s</option></select></label>
+        <span class="sp"></span><span id="mon-meta" class="mono gr"></span>
+      </div>
+      <table class="tabla small" id="mon-table"><thead><tr><th>Variable</th><th>Tipo</th><th>Dirección</th><th>Valor</th></tr></thead><tbody></tbody></table>
+      <p class="note">Mismos datos que la página Monitoring de OpenPLC (<code>monitor-update</code>), leídos por esta web y pintados aquí; solo aparecen las variables con <code>AT %…</code> del programa cargado y con el PLC en Running.</p>
+      <details class="dev"><summary>Incrustar la página original de OpenPLC (iframe)</summary>
+        <p class="note">Funciona en Chrome/Edge/Firefox tras iniciar sesión dentro del marco. Safari bloquea la cookie de un sitio incrustado desde otro puerto y mostrará siempre el login: use el botón «Monitoring de OpenPLC ↗».</p>
+        <button class="btn mini" id="btn-iframe">Cargar iframe</button>
+        <div id="iframe-wrap"></div>
+      </details>
+    </div>
+
+    <div class="box" data-block="plc-read" data-title="Esclavo interno de OpenPLC">
+      <h3>Leer el esclavo interno de OpenPLC desde pymodbus</h3>
+      <table class="tabla small">
+        <tr><th>Variable</th><th>Tabla · FC</th><th>Dirección pymodbus</th></tr>
+        <tr><td>%IX100.0 · .1</td><td>DI · FC 02</td><td class="mono">800, 801 (8·100 + bit)</td></tr>
+        <tr><td>%QX100.0 · .1</td><td>Coils · FC 01</td><td class="mono">800, 801</td></tr>
+        <tr><td>%IW100 … %IW103</td><td>IR · FC 04</td><td class="mono">100 … 103</td></tr>
+        <tr><td>%QW100 …</td><td>HR · FC 03 / 06 / 16</td><td class="mono">100 …</td></tr>
+      </table>
+      <div class="steps" id="steps-1b"></div>
+      <p class="note">Excepción 02 = Modbus Server deshabilitado o PLC parado. Ceros en %IW100… = Slave Device sin guardar o PLC sin reiniciar.</p>
+    </div>
+  </div>
+
+  <div class="tab" id="tws" data-drop="tws">
+    <div class="box" data-block="ws-capture" data-title="Captura · Wireshark">
+      <h3>Captura dentro del laboratorio · tcpdump en <code>modbus-explorer</code></h3>
+      <div class="frow">
+        <button class="btn" id="btn-cap-start">● Iniciar captura</button>
+        <button class="btn gris" id="btn-cap-stop">■ Detener</button>
+        <span class="sp"></span><span id="cap-status" class="mono gr">—</span>
+      </div>
+      <div id="cap-ready" class="hidden">
+        <a class="btn rojo big" id="btn-wireshark" href="#" download>Abrir en Wireshark ↗</a>
+        <p class="note">Se descarga el <code>.pcap</code> y queda también en <code>ot-lab/captures/</code>. Ábralo con doble clic (o <code>wireshark -o mbtcp.tcp.port:5020 archivo.pcap</code>). Filtro de visualización: <code>modbus</code>.</p>
+      </div>
+      <p class="note">La captura ve el tráfico que <b>esta web</b> genera (Query y Response contra el esclavo elegido). Puertos 5020 y 502.</p>
+      <div class="lbl">Capturas guardadas</div>
+      <ul class="files" id="cap-files"></ul>
+    </div>
+    <div class="box" data-block="ws-live" data-title="Wireshark en vivo">
+      <h3>Wireshark en vivo en su PC · lámina 25</h3>
+      <p class="note">Un contenedor no puede abrir ventanas en su laptop: copie la línea y péguela en una terminal dentro de la carpeta <code>ot-lab</code>. Wireshark se abre ya capturando todo lo que llega al simulador (incluido el sondeo de OpenPLC).</p>
+      <pre class="code small" id="cmd-live">docker run --rm --net container:modbus-sim nicolaka/netshoot \
+  tcpdump -i eth0 -U -w - "tcp port 5020" \
+  | wireshark -k -i - -o mbtcp.tcp.port:5020</pre>
+      <div class="frow"><button class="btn mini" data-copy="cmd-live">Copiar</button>
+        <button class="btn mini gris" id="btn-cmd-openplc">Variante pegada a OpenPLC (lámina 36)</button>
+        <button class="btn mini gris" id="btn-cmd-script">Script <code>scripts/wireshark_vivo.sh</code></button></div>
+    </div>
+  </div>
+
+    </div>
+</aside>
+</main>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

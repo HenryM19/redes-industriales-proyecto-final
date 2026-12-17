@@ -1,0 +1,6 @@
+// Copie a credenciales.h y complete con los datos de SU dispositivo en ChirpStack. No suba credenciales.h.
+#pragma once
+#include <stdint.h>
+static const uint64_t LW_JOIN_EUI = 0x0000000000000000ULL;   // JoinEUI (AppEUI)
+static const uint64_t LW_DEV_EUI  = 0x0000000000000000ULL;   // DevEUI
+static const uint8_t  LW_APP_KEY[16] = {0};                  // AppKey: 16 bytes. NUNCA al repositorio

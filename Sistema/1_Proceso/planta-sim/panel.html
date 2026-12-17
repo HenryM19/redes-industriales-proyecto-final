@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planta simulada · Estación de bombeo EB-01</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light;--navy:#0b2347;--blue:#0b2c5f;--wine:#6e1022;--line:#d5dce8;--text:#14213a}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:var(--text);font:15px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:linear-gradient(110deg,var(--navy),var(--blue));color:white;border-bottom:3px solid var(--wine)}
+.mast,main{width:min(100% - 44px,1520px);margin:auto}
+.mast{min-height:72px;display:flex;align-items:center;gap:16px;padding:10px 0}
+.mast svg{flex:none;width:42px}
+h1{margin:0;font-size:clamp(17px,1.5vw,23px);line-height:1.25;letter-spacing:-.02em}
+.mast p{margin:3px 0 0;color:#ccdaf0;font-size:13px}
+.link{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px;font-weight:600;white-space:nowrap}
+time{border-left:1px solid #ffffff42;margin-left:10px;padding-left:19px;color:#d5e4f9;font:15px Consolas,monospace}
+.led{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 23%,#ecf1f4,#8a9bab 35%,#506170 80%);box-shadow:0 0 0 2px #2a3846,0 0 0 3px #b8c3ce,inset 0 -2px 4px #0004}
+.led.on{background:radial-gradient(circle at 36% 24%,white,#70ffb2 21%,#15c972 60%,#017e46);box-shadow:0 0 0 2px #203943,0 0 0 3px #a8b5c2,0 0 14px #12dc9080}
+.link .led{width:10px;height:10px;box-shadow:0 0 0 4px #ffffff13}
+main{margin:18px auto 24px}
+.notice{background:#ffeded;color:var(--wine);padding:10px 16px;border:1px solid #e1b2b8;border-radius:6px;font-weight:700;margin-bottom:10px}
+#scene{border:1px solid #98aaba;border-radius:11px;overflow:hidden;background:#fff;box-shadow:0 4px 10px #11283c16}
+#scene.offline{opacity:.54;filter:grayscale(.65)}
+.viewport{overflow:auto}
+#plant{display:block;width:100%;height:auto;user-select:none}
+#plant text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--text);font-size:17px;font-weight:600}
+#plant .id{fill:white;font:700 16px Consolas,monospace;letter-spacing:.5px}
+#plant .fine{font-size:15px;fill:#344d63;font-weight:500}
+#plant .line-name{font-size:14px;letter-spacing:1.8px;fill:#304e6a;font-weight:750}
+#plant .dial-number{font:700 13px "Segoe UI",sans-serif}
+#plant .readout{font:700 26px Consolas,monospace}
+#plant .light{fill:#fff}
+#plant .caption{font-size:18px;font-weight:700}
+#plant .zone{font-size:15px;font-weight:700}
+#plant [role=slider]{outline:none;touch-action:none;cursor:grab}
+#plant [role=slider]:active{cursor:grabbing}
+#plant [aria-disabled=true]{cursor:not-allowed}
+#plant .halo{opacity:0}
+#plant [role=slider]:focus-visible .halo,#plant [role=slider][aria-disabled=false]:hover .halo{opacity:1}
+#plant [aria-disabled=true] .handwheel{filter:grayscale(.84)}
+.flow{display:none;fill:none;stroke:#007fc1;stroke-width:7;stroke-linecap:round;stroke-dasharray:12 31}
+.active .flow{display:inline;animation:stream 1.1s linear infinite}
+.rotor{animation:spin 1.9s linear infinite paused}
+.active .rotor{animation-play-state:running}
+.alarm-lit{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes stream{to{stroke-dashoffset:-43}}
+/* Frente del pupitre */
+.console{position:relative;display:flex;align-items:center;justify-content:space-evenly;gap:16px;padding:24px 3.3%;border-top:6px solid #647789;border-bottom:5px solid #7c8c9c;background:linear-gradient(#eff4f7,#c0cdd8);box-shadow:inset 0 3px #fff,inset 0 -2px #99a9b6}
+.screw{position:absolute;inset:10px;pointer-events:none;background:
+ radial-gradient(circle at 5px 5px,#586878 1px,#adb9c4 2px,#fff 3px,#657383 4px,transparent 5px) left top/10px 10px no-repeat}
+.screw:nth-child(2){transform:scaleX(-1)}.screw:nth-child(3){transform:scaleY(-1)}.screw:nth-child(4){transform:scale(-1)}
+.legend{padding-right:2%;border-right:1px solid #99aab9}
+.legend strong,.mode strong{font-size:16px;display:block;color:var(--navy)}
+.legend small,.mode small{display:block;font-size:13px;color:#364b60;margin-top:3px}
+.buttons{display:flex;align-items:center;justify-content:space-around;flex:1;gap:10px}
+.unit,.mode{display:flex;align-items:center;gap:16px}
+button,input{font:inherit}
+button{cursor:pointer}
+.push{height:68px;width:68px;border:none;border-radius:50%;background:linear-gradient(150deg,#edf4f8,#8995a2 42%,#f9fcff 77%,#808b95);padding:6px;box-shadow:0 0 0 1px #697684,0 4px 5px #14213a66,inset 0 1px white}
+.push svg{display:block;width:100%;height:100%;overflow:visible}
+.push .cap{transform-origin:center;transition:transform .09s,filter .09s}
+.push:hover:enabled .cap{filter:brightness(1.12)}
+.push.pressed .cap,.push:active:enabled .cap{transform:translateY(3px) scale(.96);filter:brightness(.76)}
+.name{font-size:17px;color:var(--navy);font-weight:700;line-height:1.2}
+.code{font:600 12px Consolas,monospace;color:#3c5068;letter-spacing:.8px}
+.signal{display:flex;gap:8px;font-size:12px;font-weight:600;color:#34495c;align-items:center;margin-top:5px}
+.signal i{width:10px;height:10px;margin-left:3px}
+.mode{border-left:1px solid #99aab9;padding-left:2.5%;cursor:pointer}
+.mode input{margin:0;appearance:none;position:relative;width:56px;height:30px;border-radius:20px;background:#687d90;box-shadow:inset 0 2px 5px #07152b88,0 1px 2px white;cursor:pointer}
+.mode input:checked{background:#124880}
+.mode input:before{content:"";position:absolute;inset:3px auto auto 3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#bcc9d4);box-shadow:0 2px 3px #0006;transition:transform .15s}
+.mode input:checked:before{transform:translateX(26px)}
+:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid #0069ae;outline-offset:4px}
+details{margin:14px 0;background:white;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+summary{display:flex;gap:12px;align-items:center;color:var(--blue);cursor:pointer;font-weight:650;padding:14px 20px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-left:auto}
+details[open] summary:after{transform:rotate(225deg)}
+summary:focus-visible{outline-offset:-4px}
+summary span{font-weight:500;font-size:13px;color:#51647c}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 20px;border-top:1px solid var(--line)}
+th{background:#edf2f7}td:last-child{font:700 15px Consolas,monospace}
+.mobile{display:none}
+@media(max-width:1280px){
+ .legend{display:none}.unit{gap:12px}.push{width:60px;height:60px}
+ .console{padding:20px 28px}
+}
+@media(max-width:1024px){
+ .console{flex-wrap:wrap;gap:20px}.buttons{flex-basis:100%}
+ .mode{border:none;padding:0}.mode small{display:inline;margin-left:10px}.mode strong{display:inline}
+}
+@media(max-width:950px){
+ .mast,main{width:calc(100% - 24px)}main{margin-top:12px}
+ time{display:none}
+ .mast{flex-wrap:wrap;gap:8px}.mast svg{width:34px}
+ #plant{min-width:980px}
+ .mobile{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px;padding:9px;background:#e3ebf3}
+ #compact{flex-basis:100%;text-align:center;color:var(--blue);font-weight:650}
+ #compact.alarm{color:var(--wine)}
+ .mobile button{padding:6px 15px;min-height:38px;border-radius:6px;border:1px solid #9aaec1;background:white;color:var(--blue);font-weight:600}
+ .viewport.overview #plant{min-width:0}
+}
+@media(max-width:680px){
+ .mast svg{display:none}.mast p{font-size:12px}.link{margin-left:0;font-size:12px}
+ .console{padding:21px 12px}.unit{flex-direction:column;gap:10px;text-align:center}
+ .name{font-size:15px}.signal{justify-content:center}
+ .mode small{display:block;margin:0}
+ th,td{padding:8px 5px;font-size:12px}summary{padding:12px}summary span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="mast">
+<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#e3f5ff" stroke-width="2.6" stroke-linecap="round">
+ <path d="M24 3C20 10 11 18 11 26a13 13 0 0 0 26 0C37 18 28 10 24 3Z"/>
+ <path d="M4 29q5-4 10 0t10 0 10 0 10 0M4 37q5-4 10 0t10 0 10 0 10 0" stroke="#81d5f5"/>
+</svg>
+<div><h1>Planta simulada · Estación de bombeo EB-01</h1><p>Capa 1 · Proceso · DEET, Universidad de Cuenca</p></div>
+<div class="link"><i class="led" id="network"></i><span id="estado" role="status">Conectando…</span><time id="clock" aria-label="Última lectura"></time></div>
+</div></header>
+<main>
+<div id="offline" role="alert" class="notice" hidden>Sin conexión con la planta</div>
+<div id="plc" role="alert" class="notice" hidden>PLC sin comunicación</div>
+<section id="scene" aria-label="Estación de bombeo">
+<p id="valveHelp" hidden>Gira el volante en sentido horario para aumentar la presión o toca la escala. Ajusta con la rueda del ratón o las flechas. Inicio y Fin llevan a los extremos.</p>
+<div class="viewport overview">
+<svg id="plant" viewBox="0 0 1360 564" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Circuito de agua y equipos de campo">
+<defs id="materials">
+<filter id="blur" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="drop" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#0b2132" flood-opacity=".28"/></filter>
+<radialGradient id="glass"><stop stop-color="#fff"/><stop offset=".8" stop-color="#f9fafb"/><stop offset="1" stop-color="#c0ccd8"/></radialGradient>
+<radialGradient id="valveFinish"><stop stop-color="#e18076"/><stop offset=".52" stop-color="#aa3541"/><stop offset="1" stop-color="#511426"/></radialGradient>
+<pattern id="safety" width="20" height="16" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)"><rect width="20" height="16" fill="#243240"/><rect width="10" height="16" fill="#f0bb50"/></pattern>
+<pattern id="vent" width="6" height="6" patternUnits="userSpaceOnUse"><circle r="1.8" cx="3" cy="3" fill="#0b2347"/></pattern>
+</defs>
+<g id="art"></g>
+</svg>
+</div>
+<div class="mobile"><div id="compact"></div><button id="zoom" aria-pressed="true">Ampliar planta</button><button id="findValve">Ir a P1</button></div>
+<div class="console" role="group" aria-label="Tablero de control">
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<div class="legend"><strong>Tablero de mando</strong><small>Pulsos de 0,6 s</small></div>
+<div class="buttons" id="buttons"></div>
+<label class="mode"><input id="auto" role="switch" aria-label="Presión automática" type="checkbox" disabled><span><strong>Presión automática</strong><small id="modeNote">Esperando lectura</small></span></label>
+</div></section>
+<details><summary><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="10" cy="4" rx="7" ry="2.6"/><path d="M3 4v11a7 2.7 0 0 0 14 0V4M3 9.5a7 2.7 0 0 0 14 0"/></svg>Memoria Modbus <span>DI · Coil · HR</span></summary>
+<table><thead><tr><th>Tabla</th><th>Dirección</th><th>Significado</th><th>Valor</th></tr></thead><tbody id="tabla"></tbody></table></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const at = (x,y,svg,attrs='') => `<g transform="translate(${x} ${y})" ${attrs}>${svg}</g>`;
+const txt = (x,y,str,cls='',anchor='start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${str}</text>`;
+const rect = (x,y,w,h,color,r=0,stroke='none') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}" stroke="${stroke}"/>`;
+const disk = (x,y,r,color,stroke='none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="${stroke}"/>`;
+const paint = id => 'url(#'+id+')';
+
+// Materiales compartidos. El sufijo H indica que el cilindro se extiende en horizontal.
+function gradient(id,colors,horizontal=false){
+  const list=colors.split(' ');
+  return '<linearGradient id="'+id+'" '+(horizontal?'x2="0" y2="1"':'')+'>'+
+    list.map((c,i)=>'<stop offset="'+i/(list.length-1)+'" stop-color="#'+c+'"/>').join('')+'</linearGradient>';
+}
+const steel='415769 99adba f9fdff dbe5ee b2c2d0 8fa3b5 677f92 405566 8296a4';
+const enamel='102e51 26659a 529bd0 347db7 22659f 15558c 0b3564 0b2347';
+const bronze='684528 ae7737 ebc585 f9da99 bf8749 603e21';
+const crimson='501325 b83d48 ed8580 c84249 922333 70182b 450e20';
+const materials={steel,blue:enamel,brass:bronze,red:crimson,
+  wall:'c2d1dc ecf3f8 e3ebf2 d1dde7 bfcfda',floor:'9caebb c8d4dc e3ebef',
+  water:'126399 2e9bce 78d2ef 57bee7 309fd9 1782bb 176198',
+  tank:'6c8495 b5c8d4 f2f7fa d7e2ea b8cbd9 95aabc 586f82',
+  rim:'374856 a1b2bd ffffff c0cedb 526475 334455 afbfcc',
+  rubber:'101c28 354252 495461 192530 0a1721',
+  greenLamp:'01512f 00bc63 82ffbc 29ed7b 00ba5e 045231',
+  redLamp:'700722 e61637 ffad9e ff443b d10826 680d21',
+  offLamp:'364655 8295a4 b7c7d0 9babb5 6e8290 3c4b5c'};
+$('materials').insertAdjacentHTML('beforeend',Object.entries(materials).map(([id,palette])=>
+  gradient(id,palette)+gradient(id+'H',palette,true)).join(''));
+function bolt(x,y,r=4){
+  return at(x,y,'<g transform="scale('+r/4+')"><circle r="5" cy="1" fill="#0a2236" opacity=".6"/><path d="M-4 0l2-3.5h4L4 0 2 3.5h-4z" fill="url(#steelH)" stroke="#394d5a" stroke-width=".7"/><circle r="1.6" fill="#3b4f5f"/></g>');
+}
+function plate(x,y,tag,name){
+  const w=tag.length*10+18;
+  return at(x,y,rect(0,-20,w,27,'#0b2c5f',4)+txt(w/2,0,tag,'id','middle')+
+    txt(w+10,0,name,'caption'));
+}
+function pedestal(x,y,w){
+  return at(x,y,rect(-4,2,w+17,27,'#1a3046',8).replace('<rect','<rect opacity=".28" filter="url(#blur)"')+
+    '<path d="M0 0l14-9h'+(w-28)+'l14 9Z" fill="#edf3f7"/>'+
+    rect(0,0,w,19,'#96a8b6',2,'#788c9d')+rect(2,1,w-4,3,'#dae4ea')+
+    rect(1,16,w-2,3,'#657887')+rect(9,5,45,10,paint('safety'))+rect(w-54,5,45,10,paint('safety')));
+}
+function hall(){
+  return rect(0,0,1360,470,paint('wallH'))+
+    repeat(9,i=>at(i*180-70,0,
+      '<path d="M0 0v466M0 270h180" stroke="#93acbd" opacity=".36"/><path d="M2 0v466M0 272h180" stroke="white" opacity=".6"/>'+
+      rect(8,8,164,51,'#b5c9d8',2)+rect(10,10,160,47,'#f6fcff')+
+      rect(88,10,5,47,'#cedce6')+rect(5,59,170,4,'#98b0c0')+
+      repeat(2,j=>disk(8,87+j*345,2,'#aebfcc'))))+
+    '<path d="M0 9H1360V4H0M0 60H1360V69H0" fill="#486580" opacity=".1"/>'+
+    '<path d="M124 62H345L52 460H0V238ZM620 62H744L460 460H337ZM1150 62H1329L1044 460H862Z" fill="white" opacity=".22"/>'+
+    rect(0,443,1360,25,'#a3b6c4')+rect(0,445,1360,3,'#cfdee8')+rect(0,463,1360,6,'#657b8e')+
+    rect(0,469,1360,96,paint('floorH'))+
+    '<g stroke="#778d9e" opacity=".34"><path d="M0 498H1360M0 548H1360"/>'+
+    repeat(11,i=>'<path d="M'+(i*145-45)+' 469l'+((i-5)*22)+' 96"/>')+'</g>';
+}
+// Depósito. El corte frontal es ilustrativo y no recibe una variable de nivel.
+function tank(){
+  return pedestal(-6,481,273)+
+    [27,198].map(x=>rect(x,433,36,47,paint('steel'),3)+rect(x-8,472,52,9,paint('steelH'),2,'#526474')).join('')+
+    '<path d="M0 147Q2 111 130 109Q258 111 260 147V425C260 465 0 465 0 425Z" fill="url(#tank)" stroke="#5c7487" stroke-width="2"/>'+
+    '<ellipse cx="130" cy="148" rx="130" ry="25" fill="url(#tank)" stroke="#708697"/>'+
+    '<path d="M3 150Q24 128 130 126T257 150" fill="none" stroke="white" opacity=".68" stroke-width="2"/>'+
+    rect(90,98,80,26,paint('steel'),5)+rect(84,95,92,12,paint('rubberH'),3)+
+    '<ellipse cx="130" cy="96" rx="46" ry="7" fill="#597084" stroke="#233e55"/>'+
+    '<path d="M10 171Q130 201 250 171V418C250 448 10 448 10 418Z" fill="#d9eff9" stroke="#748fa1" stroke-width="2"/>'+
+    '<path d="M11 243H249V418C249 447 11 447 11 418Z" fill="url(#water)"/>'+
+    '<ellipse cx="130" cy="243" rx="119" ry="15" fill="#88e0fa" stroke="#d7f9ff" stroke-width="2"/>'+
+    '<path d="M17 244Q86 249 121 244T239 241" fill="none" stroke="#e7fbff" stroke-width="2" opacity=".8"/>'+
+    repeat(25,i=>disk(23+i*173%212,263+i*67%147,1+i%4,'#ceefff').replace('<circle','<circle opacity=".42"'))+
+    '<path d="M36 183V421M45 185V424" stroke="#fff" opacity=".33" stroke-width="5"/>'+
+    repeat(17,i=>rect(212+(i%4?9:0),195+i*14,i%4?10:19,2,'#224a67'))+
+    [146,293,416].map(y=>at(0,y,'<path d="M-3 0C-3 34 263 34 263 0v11C263 45 -3 45 -3 11Z" fill="url(#steel)" stroke="#637789"/><path d="M-2 2C-2 36 262 36 262 2" fill="none" stroke="#ffffff" opacity=".8"/>'+bolt(14,18,3)+bolt(246,18,3))).join('')+
+    at(69,193,rect(0,0,124,36,'#103760',4,'#f6fafc')+txt(62,24,'TK-01','id','middle')+bolt(8,17,2.5)+bolt(116,17,2.5))+
+    txt(130,527,'Depósito de succión','caption','middle')+txt(130,548,'Agua · Nivel ilustrativo','fine','middle');
+}
+// Ejes de tuberías en coordenadas locales. Los extremos coinciden con las caras de las bridas.
+function flange(x,y,vertical=false,scale=1){
+  return at(x,y,'<g transform="rotate('+(vertical?90:0)+') scale('+scale+')">'+
+    rect(-12,-23,24,46,paint('rubberH'),2)+
+    [-10,1].map(a=>rect(a,-28,9,56,paint('steelH'),2,'#455c72')).join('')+
+    [-22,22].map(b=>rect(-14,b-2,28,4,paint('steelH'),1,'#465663')+rect(-15,b-4,5,8,paint('rimH'),1)+rect(10,b-4,5,8,paint('rimH'),1)).join('')+'</g>');
+}
+function pipe(x,y,length,vertical=false){
+  return at(x,y,'<g transform="rotate('+(vertical?90:0)+')">'+
+    rect(0,-17,length,34,paint('steelH'),0,'#566d7d')+rect(0,-10,length,2,'#fff')+'</g>');
+}
+function pipeLabel(x,y,label){
+  return at(x,y,txt(-6,0,label,'line-name','middle')+'<path d="M47-5h22m-7-6 7 6-7 6" fill="none" stroke="#304e6a" stroke-width="2.4"/>');
+}
+function circuit(){
+  return [603,926].map(x=>at(x,240,
+    rect(-23,-38,46,76,'#869eaf',4,'#526b7e')+
+    rect(-20,-35,40,70,'#bdcbd5',3)+
+    [-30,30].map(y=>bolt(-14,y,3)+bolt(14,y,3)).join(''))).join('')+
+    pipe(303,394,164)+flange(324,394)+flange(447,394)+
+    pipe(520,279,29,true)+pipe(558,240,450)+pipe(1182,240,185)+
+    '<g fill="none">'+['#526a7a','#9bb0c0','#c4d4de','#ebf4f9'].map((c,i)=>
+      '<path d="M520 280Q520 240 560 240" stroke="'+c+'" stroke-width="'+[35,32,23,12][i]+'"/>').join('')+
+    '<path d="M511 279Q511 231 558 231" stroke="white" stroke-width="2"/></g>'+
+    flange(520,302,true)+flange(603,240)+flange(926,240)+flange(1309,240)+
+    '<path class="flow" d="M338 394H432M520 289V279Q520 240 559 240H589M618 240H910M942 240H991M1199 240H1296M1326 240H1370"/>'+
+    pipeLabel(374,359,'SUCCIÓN')+pipeLabel(683,208,'DESCARGA')+pipeLabel(1244,208,'SALIDA');
+}
+
+function pump(){
+  return rect(-44,49,88,30,paint('blue'),4,'#143458')+rect(-57,75,114,10,paint('blueH'),3)+
+    rect(-43,-92,36,62,paint('blue'),3,'#173959')+rect(-99,-19,67,38,paint('blueH'),2,'#163d67')+
+    '<path d="M-46-80H-5C18-80 77-68 77 0A77 77 0 1 1-70-32Q-45-52-46-80Z" fill="url(#blue)" stroke="#0b2c5f" stroke-width="3"/>'+
+    disk(0,0,73,paint('blueH'),'#08203a')+disk(0,0,66,paint('blue'),'#82c1f3')+
+    repeat(12,i=>bolt(60*Math.sin(i*Math.PI/6),60*Math.cos(i*Math.PI/6),4.7))+
+    disk(0,0,52,paint('rimH'),'#08233f')+disk(0,0,46,'#102a44','#a4c8e1')+
+    '<g class="rotor">'+repeat(7,i=>'<g transform="rotate('+i*360/7+')"><path d="M-7-10C-25-19-22-32-12-41C-15-28-5-22 5-14L7-7Z" fill="url(#steel)" stroke="#5b7484"/><path d="M-8-11Q-26-28-12-41" stroke="#f1fdff" fill="none"/></g>')+
+    disk(0,0,16,paint('brass'),'#47382a')+bolt(0,0,10)+'</g>'+
+    '<path d="M-43-9A44 44 0 0 1 36-24Q15-11-43-9" fill="#e9faff" opacity=".17"/>'+
+    plate(-111,526-394,'EB-01','Bomba centrífuga')+
+    '<text data-status="" x="0" y="154" text-anchor="middle" class="fine">Sin datos</text>';
+}
+function shaft(){
+  return rect(0,-10,117,20,paint('steelH'),0,'#344658')+
+    rect(26,-22,56,44,paint('rubberH'),5,'#173552')+
+    [22,57].map(x=>rect(x,-23,28,46,paint('brassH'),3,'#72552f')+
+      repeat(4,i=>rect(x+2,-19+i*10,24,4,'#462e18',1).replace('<rect','<rect opacity=".44"'))).join('')+
+    '<path d="M53-27V-68" stroke="#657a88" stroke-width="1.5"/>'+disk(53,-27,3,'#506679')+
+    txt(53,-76,'Acoplamiento','fine','middle');
+}
+function motor(){
+  return [36,156].map(x=>rect(x,41,30,43,paint('blue'),2)+rect(x-6,74,46,9,paint('blueH'),2)+bolt(x+15,78,3)).join('')+
+    rect(-9,-24,35,48,paint('blueH'),6,'#133656')+
+    rect(1,-51,216,102,paint('blueH'),26,'#0c335e')+
+    rect(168,-52,57,104,paint('blueH'),22,'#112d56')+
+    rect(194,-40,22,80,paint('vent'),9)+
+    rect(17,-56,166,112,paint('blueH'),10,'#0b3152')+
+    repeat(11,i=>rect(22,-49+i*9.3,156,5,'#0b325a',2)+rect(22,-50+i*9.3,156,2.5,'#639ecb',1))+
+    [12,177].map(x=>rect(x,-57,10,114,paint('blueH'),3,'#0f385c')+bolt(x+5,-42)+bolt(x+5,42)).join('')+
+    rect(59,-76,72,23,paint('blueH'),3,'#0c355c')+rect(55,-80,80,7,paint('blueH'),2)+
+    rect(64,-20,70,40,'#c1d3df',3,'#192e49')+rect(68,-16,62,32,'#113158',2)+
+    txt(89,6,'M','id','middle')+'<circle data-light="" cx="113" cy="0" r="7" fill="#8c9ca4" stroke="#d3e5f7"/>'+
+    '<path d="M131-67h20q10 0 10 10" fill="none" stroke="#20384c" stroke-width="6"/>'+
+    txt(110,132,'Motor eléctrico','caption','middle')+
+    '<text x="110" y="154" text-anchor="middle" class="fine" data-motor="">Sin datos</text>';
+}
+const FULL=1023, WARN=716, TRIP=818;
+const sweep=118; // Grados a cada lado de las doce en el volante de P1.
+const angle=p=>270*p/FULL-135;
+function polar(deg,r){
+  const a=deg*Math.PI/180;
+  return [r*Math.sin(a),-r*Math.cos(a)];
+}
+function arc(from,to,r,w,color){
+  return '<path fill="none" stroke="'+color+'" stroke-width="'+w+'" d="M'+polar(from,r)+'A'+r+' '+r+' 0 '+Number(to-from>180)+' 1 '+polar(to,r)+'"/>';
+}
+function gauge(){
+  return rect(-10,80,20,38,paint('brass'),1,'#634627')+
+    repeat(5,i=>rect(-12,95+i*4,24,2,'#805d33'))+
+    rect(-19,110,38,10,paint('steelH'),1,'#465f71')+
+    '<g filter="url(#drop)">'+disk(0,0,94,paint('rimH'),'#516579')+disk(0,0,89,paint('steel'),'#fff')+
+    disk(0,0,83,'#142433')+disk(0,0,80,paint('glass'))+'</g>'+
+    arc(-135,angle(WARN),72,8,'#146ca8')+arc(angle(WARN),angle(TRIP),72,8,'#e0a023')+arc(angle(TRIP),135,72,8,'#79172a')+
+    repeat(41,i=>'<path transform="rotate('+(-135+6.75*i)+')" d="M0-67v'+(i%5?5:10)+'" stroke="#192c42" stroke-width="'+(i%5?1:2)+'"/>')+
+    [256,512,768].map(p=>txt(...polar(angle(p),46).map((v,i)=>v+(i?5:0)),p,'dial-number','middle')).join('')+
+    txt(-36,52,'0','dial-number','middle')+txt(32,55,'1023','dial-number','middle')+
+    '<g data-needle="" visibility="hidden"><path d="M0-70L4 13H-4Z" fill="#0b1824" stroke="white" stroke-width=".6"/></g>'+
+    disk(0,0,9,paint('rim'),'#293746')+disk(0,0,5,paint('brass'))+
+    txt(0,30,'PT-01','dial-number','middle')+txt(0,70,'cuentas','dial-number','middle')+
+    at(-271,-20,plate(0,0,'PT-01','Presión')+
+      rect(0,18,141,40,'#102a43',5,'#6a869c')+
+      '<text data-value="" class="readout light" x="68" y="46" text-anchor="end">—</text>'+
+      txt(74,44,'cuentas','light fine')+
+      '<text data-zone="" y="80" class="zone">Sin datos</text>'+
+      '<path d="M152 37h17l12-11" stroke="#57748a" stroke-width="1.5" fill="none"/>')+
+    at(108,-9,rect(0,-11,5,19,'#c5890f',2)+rect(0,18,5,19,'#6e1022',2)+
+      txt(12,3,'716','zone')+txt(12,32,'818','zone'));
+}
+function valve(){
+  return rect(-91,-18,182,36,paint('redH'),2,'#491328')+
+    '<path d="M-59-20Q-32-20-29-45H29Q32-20 59-20V20Q40 20 32 31Q0 55-32 31Q-40 20-59 20Z" fill="url(#redH)" stroke="#551628" stroke-width="2"/>'+
+    disk(0,1,33,paint('red'),'#3e1120')+disk(0,1,25,paint('valveFinish'),'#eb8b86')+
+    repeat(6,i=>bolt(...polar(30+60*i,29),3))+
+    rect(-10,-115,20,68,paint('steel'),2,'#324a5b')+
+    repeat(8,i=>rect(-10,-89+i*4,20,1.5,'#39505e'))+
+    rect(-19,-63,38,23,paint('red'),3,'#6b1c2a')+
+    rect(-38,-49,76,12,paint('redH'),2,'#5c1729')+bolt(-28,-43)+bolt(28,-43)+
+    [-70,55].map(x=>rect(x,-31,15,62,paint('redH'),3,'#651729')).join('')+
+    flange(-92,0)+flange(92,0)+
+    plate(-105,-202,'P1','Válvula de descarga')+
+    at(0,-122,arc(-sweep,sweep,65,5,'#92a7b8')+
+      '<path data-arc="" fill="none" stroke="#105389" stroke-width="5" stroke-linecap="round"/>'+
+      repeat(13,i=>'<path transform="rotate('+(-sweep+i*2*sweep/12)+')" d="M0-66v-6" stroke="#395469" stroke-width="2"/>')+
+      txt(-60,57,'0','zone','middle')+txt(60,57,'1023','zone','middle')+
+      '<circle class="halo" r="59" stroke="#1876bb" stroke-width="4" fill="none"/>'+
+      '<g class="handwheel" filter="url(#drop)"><g data-turn="">'+
+      repeat(5,i=>'<g transform="rotate('+72*i+')">'+rect(-5,-48,10,52,paint('red'),4,'#5c1a2a')+'</g>')+
+      '<circle r="46" fill="none" stroke="#541425" stroke-width="16"/><circle r="46" fill="none" stroke="url(#redH)" stroke-width="12"/>'+
+      '<path d="M-43-22A49 49 0 0 1 43-22" stroke="#ffa399" stroke-width="2" fill="none"/>'+
+      disk(0,0,15,paint('redH'),'#551324')+bolt(0,0,9)+
+      '<path d="M-6-55L0-63 6-55Z" fill="#0b2c5f"/>'+
+      disk(0,-46,10,paint('steelH'),'#571123')+disk(0,-46,7,'white','#334858')+'</g></g>'+
+      disk(0,0,72,'transparent')+'<title>Toca la escala, arrastra o usa las flechas</title>',
+      'id="wheel" aria-describedby="valveHelp" role="slider" tabindex="0" aria-label="P1, ajuste de presión simulada en cuentas" aria-valuemin="0" aria-valuemax="1023" aria-valuenow="0" aria-disabled="true"')+
+    '<text x="100" y="-126" data-setting="" class="readout">—</text>'+
+    txt(100,-105,'cuentas','fine')+txt(100,-158,'Ajuste simulado','fine')+
+    '<text x="100" y="-76" class="fine" data-hint="">Sin datos</text>';
+}
+
+function tower(){
+  const lens=(id,y,relay,label,color)=>at(0,y,
+    rect(-32,-29,64,58,paint('offLamp'),5,'#263a48')+
+    '<g data-lens="'+id+'" opacity="0">'+
+    rect(-36,-31,72,62,paint(color),10).replace('<rect','<rect filter="url(#blur)"')+
+    rect(-32,-29,64,58,paint(color),5)+'</g>'+
+    repeat(15,i=>rect(-29+4*i,-25,1,50,'#fff3'))+
+    rect(-22,-24,5,48,'#ffffff66',2)+rect(22,-24,2,48,'#ffffff70',1)+
+    rect(-33,25,66,7,paint('rubber'),2)+
+    rect(56,-21,40,26,'#183a5a',3)+txt(76,-2,relay,'id','middle')+txt(105,-2,label,'caption')+
+    '<text x="57" y="21" class="fine" data-relay="'+id+'">Sin datos</text>');
+  return rect(-9,76,18,77,paint('steel'),2)+rect(-21,126,42,17,paint('rubber'),2)+
+    rect(-46,140,92,12,paint('rubberH'),3)+bolt(-34,145)+bolt(34,145)+
+    rect(-34,-47,68,20,paint('rubber'),5)+
+    '<ellipse cy="-46" rx="33" ry="5" fill="#516070" stroke="#182530"/>'+
+    rect(-32,85,64,20,paint('rubber'),3)+
+    lens('alarm',0,'R1','Alarma','redLamp')+lens('pump',58,'R0','Bomba','greenLamp');
+}
+function pushButton(i,label,palette,symbol){
+  return '<div class="unit"><button class="push" disabled id="b'+i+'" aria-label="'+label+', pulso de 0,6 segundos" aria-describedby="dt'+i+'">'+
+    '<svg viewBox="0 0 56 56" aria-hidden="true"><defs>'+gradient('cap'+i,palette,true)+'</defs>'+
+    disk(28,28,28,'#182534')+disk(28,28,25,'#070e17')+
+    '<g class="cap">'+disk(28,30,22,'#0a1421')+disk(28,26,22,paint('cap'+i),'#0006')+
+    '<path d="M10 19A20 20 0 0 1 46 19" stroke="#fff8" stroke-width="1.6" fill="none"/>'+
+    '<path d="'+symbol+'" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g></svg></button>'+
+    '<div><div class="code">PB-0'+(i+1)+'</div><div class="name">'+label+'</div>'+
+    '<div class="signal"><i class="led" id="d'+i+'"></i><span id="dt'+i+'">DI'+i+' · —</span></div></div></div>';
+}
+// Montaje de los equipos en el plano. Cada grupo tiene su propio origen.
+function mount(id,x,y,drawing){
+  id='unit-'+id;
+  $('art').insertAdjacentHTML('beforeend',at(x,y,drawing,'id="'+id+'"'));
+  return $(id);
+}
+mount('hall',0,0,hall());
+mount('tank',47,0,tank());
+mount('base',0,0,pedestal(442,481,526)+rect(452,473,506,10,paint('rubberH'),2));
+const pipes=mount('circuit',0,0,circuit());
+mount('shaft',620,394,shaft());
+const drive=mount('motor',724,394,motor());
+const casing=mount('pump',545,394,pump());
+const pt=mount('gauge',800,115,gauge());
+const p1=mount('valve',1095,240,valve());
+const beacon=mount('tower',1065,347,tower());
+$('buttons').innerHTML=pushButton(0,'Marcha','81c9fa 2186d3 075eaf 06488c 082e60','M28 16V35')+
+  pushButton(1,'Paro','f48176 d94946 bf3035 a72229 731426','M37 26a9 9 0 1 1-18 0 9 9 0 1 1 18 0')+
+  pushButton(2,'Rearme','c36882 9f304f 781330 650d25 440a1a','M36 22a9 9 0 1 0 0 9M36 15v8h-8');
+
+// Canal único de lectura y escritura. Los widgets solo reciben datos y emiten órdenes.
+const api={
+  async request(url,body){
+    const ctl=new AbortController();
+    const timeout=setTimeout(()=>ctl.abort(),3000);
+    try{
+      const options=body===undefined?{}:{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true
+      };
+      const res=await fetch(url,{cache:'no-store',signal:ctl.signal,...options});
+      if(!res.ok) throw Error('HTTP '+res.status);
+      if(body!==undefined) return true;
+      const e=await res.json();
+      if(!['manual','auto'].includes(e.modo) ||
+         ![e.di,e.co,e.hr].every((a,i)=>Array.isArray(a)&&a.length>=[3,2,6][i]) ||
+         !Number.isFinite(e.hr[0])) throw Error('Estado incompleto');
+      return e;
+    }catch{
+      disconnect();
+      return null;
+    }finally{clearTimeout(timeout)}
+  },
+  read(){return this.request('/api/estado')},
+  pulse(indice,valor){return this.request('/api/pulsador',{indice,valor})},
+  pressure(valor){return this.request('/api/presion',{valor})},
+  mode(modo){return this.request('/api/modo',{modo})}
+};
+const registers=[
+  ['DI','di',['Pulsador marcha (I16)','Pulsador paro (I17)','Pulsador rearme (I18)']],
+  ['Coil','co',['Relé R0, bomba','Relé R1, alarma']],
+  ['HR','hr',['Presión (cuentas)','Bomba en marcha','Reservado','Reservado','Orden','Alarma']]
+].flatMap(([name,key,labels])=>labels.map((label,address)=>({name,key,label,address})));
+$('tabla').innerHTML=registers.map(({name,label,address},i)=>
+  '<tr><td>'+name+'</td><td>'+address+'</td><td>'+label+'</td><td id="t'+i+'">—</td></tr>').join('');
+function memory(e){
+  registers.forEach(({key,address},i)=>$('t'+i).textContent=e[key][address]);
+}
+function animatePump(on,valid){
+  pipes.classList.toggle('active',on);
+  casing.classList.toggle('active',on);
+  casing.querySelector('[data-status]').textContent=valid?(on?'En marcha':'Detenida'):'Sin señal';
+  drive.querySelector('[data-light]').setAttribute('fill',on?'#45f39b':'#9cafbe');
+  drive.querySelector('[data-motor]').textContent=valid?(on?'Activo':'Apagado'):'Sin señal';
+}
+function relay(id,active){
+  const lens=beacon.querySelector('[data-lens="'+id+'"]');
+  lens.setAttribute('opacity',active?'1':'0');
+  lens.classList.toggle('alarm-lit',id==='alarm'&&!!active);
+  beacon.querySelector('[data-relay="'+id+'"]').textContent=active==null?'Sin señal':
+    id==='pump'?(active?'En marcha':'Detenida'):(active?'Activa':'Inactiva');
+}
+function manometer(p){
+  const needle=pt.querySelector('[data-needle]');
+  needle.removeAttribute('visibility');
+  needle.setAttribute('transform','rotate('+angle(p)+')');
+  pt.querySelector('[data-value]').textContent=p;
+  const zone=pt.querySelector('[data-zone]');
+  zone.textContent=p>=TRIP?'Disparo':p>=WARN?'Precaución':'Normal';
+  zone.style.fill=p>=TRIP?'#6e1022':p>=WARN?'#7a4300':'#0b4777';
+}
+function makeButton(i,write){
+  const button=$('b'+i);
+  let timer=null;
+  function release(){
+    if(timer===null) return;
+    clearTimeout(timer);
+    timer=null;
+    button.classList.remove('pressed');
+    write(i,0);
+  }
+  button.addEventListener('click',()=>{
+    if(timer!==null||!connected) return;
+    button.classList.add('pressed');
+    write(i,1);
+    timer=setTimeout(release,600);
+  });
+  button.addEventListener('keydown',e=>{if(e.repeat) e.preventDefault()});
+  window.addEventListener('pagehide',release);
+  return value=>{
+    button.disabled=!connected;
+    $('d'+i).classList.toggle('on',!!value);
+    $('dt'+i).textContent='DI'+i+' · '+(value==null?'—':value?'Activo':'Inactivo');
+  };
+}
+const inputs=[0,1,2].map(i=>makeButton(i,(index,v)=>api.pulse(index,v)));
+
+// Una sola escritura de P1 en vuelo. Se conserva la muestra más reciente, incluso al soltar.
+function makeValve(root,write){
+  const wheel=root.querySelector('[role=slider]');
+  const turn=root.querySelector('[data-turn]');
+  const setting=root.querySelector('[data-setting]');
+  const hint=root.querySelector('[data-hint]');
+  const progress=root.querySelector('[data-arc]');
+  let value=0,drag=null,blocked=true;
+  let queued=null,timer=null,busy=false,last=-Infinity,revision=0;
+  function draw(n){
+    value=Math.max(0,Math.min(FULL,Math.round(n)));
+    const deg=-sweep+2*sweep*value/FULL;
+    turn.setAttribute('transform','rotate('+deg+')');
+    progress.setAttribute('d',value?'M'+polar(-sweep,65)+'A65 65 0 '+Number(deg+sweep>180)+' 1 '+polar(deg,65):'');
+    setting.textContent=value;
+    wheel.setAttribute('aria-valuenow',value);
+    wheel.setAttribute('aria-valuetext',value+' cuentas');
+  }
+  function schedule(){
+    if(blocked||busy||queued===null||timer!==null) return;
+    timer=setTimeout(async()=>{
+      timer=null;
+      if(blocked||queued===null) return;
+      const n=queued;
+      queued=null;
+      busy=true;
+      last=performance.now();
+      await write(n);
+      busy=false;
+      revision++;
+      schedule();
+    },Math.max(0,80-(performance.now()-last)));
+  }
+  function adjust(n){
+    if(blocked||!Number.isFinite(n))return;
+    const before=value;
+    draw(n);
+    if(value===before)return;
+    revision++;
+    queued=value;
+    schedule();
+  }
+  function lock(flag,message){
+    blocked=flag;
+    wheel.setAttribute('aria-disabled',String(flag));
+    hint.textContent=message;
+    if(flag){
+      drag=null;
+      clearTimeout(timer);
+      timer=queued=null;
+    }
+  }
+  // El origen del grupo SVG coincide con el eje, incluso con zoom o desplazamiento.
+  function pointer(e){
+    const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(wheel.getScreenCTM().inverse());
+    return {x,y,radius:Math.hypot(x,y),deg:Math.atan2(x,-y)*180/Math.PI};
+  }
+  function tap(deg){
+    // La parte baja del aro, entre los dos topes, no selecciona presión.
+    if(Math.abs(deg)>150)return;
+    const target=Math.abs(deg)>sweep-2?Math.sign(deg)*sweep:deg;
+    adjust((target+sweep)*FULL/(2*sweep));
+  }
+  // Algunos navegadores no aplican touch-action al grupo SVG.
+  wheel.addEventListener('touchstart',e=>{
+    if(!blocked&&e.cancelable)e.preventDefault();
+  },{passive:false});
+  wheel.addEventListener('pointerdown',e=>{
+    if(blocked||drag||e.button!==0)return;
+    e.preventDefault();
+    const start=pointer(e);
+    drag={id:e.pointerId,start,last:start,position:value,moved:false};
+    wheel.focus({preventScroll:true});
+    wheel.setPointerCapture(e.pointerId);
+    // El arco graduado es de selección directa. El aro rojo se sujeta sin moverlo.
+    if(start.radius>56){
+      tap(start.deg);
+      drag.position=value;
+    }
+  });
+  function move(e){
+    if(blocked||drag?.id!==e.pointerId)return;
+    const point=pointer(e);
+    const {start,last}=drag;
+    if(!drag.moved&&Math.hypot(point.x-start.x,point.y-start.y)<3)return;
+    drag.moved=true;
+    let delta;
+    if(start.radius<20){
+      // Desde el eje central basta un gesto horizontal corto.
+      delta=(point.x-last.x)*FULL/75;
+    }else{
+      if(point.radius<14)return;
+      // Desplazamiento angular continuo, incluso al cruzar de +180° a -180°.
+      const degrees=(point.deg-last.deg+540)%360-180;
+      delta=degrees*FULL/(2*sweep);
+    }
+    drag.last=point;
+    drag.position=Math.max(0,Math.min(FULL,drag.position+delta));
+    const nearEnd=drag.position>FULL-6;
+    adjust(nearEnd?FULL:drag.position<6?0:drag.position);
+  }
+  wheel.addEventListener('pointermove',move);
+  wheel.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    move(e);
+    const {start,moved}=drag;
+    if(!moved&&start.radius>=20&&start.radius<=56)tap(start.deg);
+    drag=null;
+  });
+  wheel.addEventListener('wheel',e=>{
+    if(blocked||drag||e.ctrlKey||!e.deltaY)return;
+    e.preventDefault();
+    adjust(value-Math.sign(e.deltaY)*(e.shiftKey?1:10));
+  },{passive:false});
+  for(const event of ['pointercancel','lostpointercapture']){
+    wheel.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null});
+  }
+  wheel.addEventListener('keydown',e=>{
+    if(blocked)return;
+    const step=e.shiftKey?10:1;
+    const keys={ArrowRight:step,ArrowUp:step,ArrowLeft:-step,ArrowDown:-step,
+      Home:-FULL,End:FULL,PageUp:50,PageDown:-50};
+    if(Object.hasOwn(keys,e.key)){
+      e.preventDefault();
+      adjust(value+keys[e.key]);
+    }
+  });
+  return {
+    lock,
+    get revision(){return revision},
+    update(p,auto,stamp){
+      lock(auto||changingMode,changingMode?'Cambiando…':auto?'Automático':'Gira o toca');
+      if(auto||(!drag&&!busy&&queued===null&&stamp===revision))draw(p);
+    }
+  };
+}
+let connected=false,changingMode=false,polling=false,epoch=0;
+const valveControl=makeValve(p1,n=>api.pressure(n));
+const mode=$('auto');
+mode.addEventListener('change',async()=>{
+  const target=mode.checked?'auto':'manual';
+  $('modeNote').textContent='Cambiando…';
+  mode.checked=!mode.checked; // La lectura confirma el cambio.
+  changingMode=mode.disabled=true;
+  epoch++;
+  valveControl.lock(true,'Cambiando…');
+  await api.mode(target);
+  changingMode=false;
+  epoch++;
+  poll();
+});
+function disconnect(){
+  epoch++;
+  connected=false;
+  $('offline').hidden=false;
+  $('scene').classList.add('offline');
+  $('network').classList.remove('on');
+  $('estado').textContent='Sin conexión';
+  animatePump(false,false);
+  relay('alarm',null);
+  relay('pump',null);
+  inputs.forEach(update=>update(null));
+  mode.disabled=true;
+  $('modeNote').textContent='Sin señal';
+  $('compact').textContent='Sin señal';
+  valveControl.lock(true,'Sin señal');
+}
+function update(e,stamp){
+  connected=true;
+  $('offline').hidden=true;
+  $('scene').classList.remove('offline');
+  $('network').classList.add('on');
+  $('estado').textContent='Planta conectada';
+  $('clock').textContent=new Date().toLocaleTimeString('es-EC',{hour12:false});
+  const valid=e.plc_ok!==false;
+  $('plc').hidden=valid;
+  animatePump(valid&&!!e.co[0],valid);
+  relay('pump',valid?e.co[0]:null);
+  relay('alarm',e.co[1]);
+  inputs.forEach((apply,i)=>apply(e.di[i]));
+  manometer(e.hr[0]);
+  $('compact').classList.toggle('alarm',!!e.co[1]);
+  $('compact').textContent=e.hr[0]+' cuentas · '+(valid?(e.co[0]?'Bomba en marcha':'Bomba detenida'):'PLC sin señal')+
+    (e.co[1]?' · Alarma activa':' · Sin alarma');
+  const auto=e.modo==='auto';
+  mode.checked=auto;
+  mode.disabled=changingMode;
+  $('modeNote').textContent=auto?'P1 sigue a la planta':'Gira el volante de P1';
+  valveControl.update(e.hr[0],auto,stamp);
+  memory(e);
+}
+async function poll(){
+  if(polling)return;
+  polling=true;
+  const token=epoch, stamp=valveControl.revision;
+  try{
+    const state=await api.read();
+    if(state&&token===epoch)update(state,stamp);
+  }finally{polling=false}
+}
+const viewport=document.querySelector('.viewport');
+$('wheel').addEventListener('focus',()=>{
+  if(!$('wheel').matches(':active')&&$('wheel').matches(':focus-visible')&&matchMedia('(max-width:950px)').matches){
+    overview(false);
+    $('wheel').scrollIntoView({block:'nearest',inline:'center'});
+  }
+});
+function overview(on){
+  viewport.classList.toggle('overview',on);
+  $('zoom').textContent=on?'Ampliar planta':'Ver planta completa';
+  $('zoom').setAttribute('aria-pressed',String(on));
+}
+$('zoom').onclick=()=>overview(!viewport.classList.contains('overview'));
+$('findValve').onclick=()=>{
+  overview(false);
+  $('wheel').scrollIntoView({block:'nearest',inline:'center'});
+  $('wheel').focus({preventScroll:true});
+};
+setInterval(poll,500);
+poll();
+</script>
+</body>
+</html>
