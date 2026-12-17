@@ -1,8 +1,5 @@
 # Proyecto final — Redes de Comunicación Industrial
 
-Autor: Henry Maldonado · Maestría en Ciencias de la Ingeniería Eléctrica (MCIE), Universidad de Cuenca.
-Docente: Pablo Barbecho.
-
 ## Descripción del proyecto
 
 En la industria, los datos de los equipos de campo llegan a los sistemas de supervisión y de gestión por protocolos distintos según el tipo de equipo y la distancia. Este proyecto integra tres de ellos en un solo sistema, organizado por los niveles de la pirámide CIM (norma IEC 62264-1): **Modbus TCP** para el control de una estación de bombeo, **OPC UA** para publicar sus datos hacia la supervisión y **LoRaWAN** para un tanque remoto sin red cableada. Ambos caminos terminan en un mismo tablero de **Node-RED** y en **Odoo**, donde una alarma sostenida crea una única solicitud de mantenimiento.
