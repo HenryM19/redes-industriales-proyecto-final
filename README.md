@@ -3,14 +3,19 @@
 Autor: Henry Maldonado · Maestría en Ciencias de la Ingeniería Eléctrica (MCIE), Universidad de Cuenca.
 Docente: Pablo Barbecho.
 
-Pirámide CIM de dos plantas con dos caminos de comunicación hacia el mismo tablero y el mismo ERP:
+## Descripción del proyecto
 
-| Planta | Camino |
-|---|---|
-| **1. Estación de bombeo (EB-01)**, simulada | planta-sim ⇄ Modbus TCP ⇄ PLC OpenPLC (Docker) ⇄ Modbus TCP ⇄ servidor OPC UA ⇄ Node-RED ⇄ Odoo |
-| **2. Tanque TR-01 + temperatura**, simulada | programa Python en el PC ⇄ serie USB ⇄ **Heltec V3 (real, capa de control)** ⇄ LoRaWAN US915 ⇄ **gateway Microchip (real)** ⇄ ChirpStack ⇄ MQTT ⇄ Node-RED ⇄ Odoo |
+En la industria, los datos de los equipos de campo llegan a los sistemas de supervisión y de gestión por protocolos distintos según el tipo de equipo y la distancia. Este proyecto integra tres de ellos en un solo sistema, organizado por los niveles de la pirámide CIM (norma IEC 62264-1): **Modbus TCP** para el control de una estación de bombeo, **OPC UA** para publicar sus datos hacia la supervisión y **LoRaWAN** para un tanque remoto sin red cableada. Ambos caminos terminan en un mismo tablero de **Node-RED** y en **Odoo**, donde una alarma sostenida crea una única solicitud de mantenimiento.
 
-Las dos plantas son software; reales son la Heltec V3, la pasarela y la radio. Detalle, resultados y evidencias: `Informe/PF_Maldonado.pdf`.
+El sistema consta de dos plantas, simuladas por software, con dos caminos de comunicación:
+
+- **Planta 1, estación de bombeo (EB-01).** Una planta simulada en Docker (`planta-sim`) es controlada por un PLC OpenPLC que se comunica con ella por Modbus TCP. El PLC protege la bomba aunque la red falle. Un servidor OPC UA lee el PLC y publica el objeto `Bombeo`, que Node-RED consume.
+- **Planta 2, tanque de reserva (TR-01) y temperatura.** Un programa en Python simula el tanque y se comunica por serie USB con una placa **Heltec V3 real**, que hace de controlador y transmite por LoRaWAN a una **pasarela Microchip real**. ChirpStack decodifica los datos y los publica por MQTT hacia Node-RED.
+- **Gestión.** Node-RED aplica dos reglas (R1 para la bomba y R2 para el tanque) y crea solicitudes en Odoo con antirrepetición. Si un dato envejece, el tablero muestra «SIN DATOS».
+
+Solo la Heltec V3, la pasarela y la radio son hardware real; las dos plantas, el PLC y el resto de servicios corren por software. El informe técnico completo, con las pruebas y los resultados, está en `Informe/PF_Maldonado.pdf`.
+
+**Autor:** Henry Maldonado · Maestría en Ciencias de la Ingeniería Eléctrica (MCIE), Universidad de Cuenca. Curso Redes de Comunicación Industrial, docente Pablo Barbecho. Trabajo individual.
 
 ## Arquitectura
 
