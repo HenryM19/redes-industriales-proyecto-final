@@ -152,38 +152,37 @@ ChirpStack (6) & red propia & 8081, 1884 & LoRaWAN y broker \\
 \end{table}
 
 \subsubsection{Pir\'amide CIM del sistema propio}
-La Fig.~\ref{fig:piramide} ubica cada elemento de la Fig.~\ref{fig:arquitectura} en su nivel de la pir\'amide, con la decisi\'on que se toma all\'i. Siguiendo la gu\'ia, Node-RED ocupa dos niveles: su tablero es de supervisi\'on y su pesta\~na de gesti\'on es el nivel MES. Los servidores de traducci\'on (\tc{opcua-py}, ChirpStack) son infraestructura de frontera: no deciden sobre el proceso. La Heltec V3 est\'a en el nivel de control de la planta~2 porque es quien decide la v\'alvula y el ventilador.
+La Fig.~\ref{fig:piramide} ubica los elementos de la Fig.~\ref{fig:arquitectura} en los niveles de la IEC 62264-1; el detalle de cada nivel est\'a en la lista siguiente. Siguiendo la gu\'ia, Node-RED ocupa dos niveles: su tablero es de supervisi\'on y su pesta\~na de gesti\'on es el nivel MES. Los servidores de traducci\'on (\tc{opcua-py}, ChirpStack) son infraestructura de frontera: no deciden sobre el proceso.
 
 \shorthandoff{<>}
-\begin{figure*}[!t]
+\begin{figure}[H]
 \centering
-\footnotesize
-\begin{tikzpicture}[x=1cm,y=1cm]
-\def\H{5.5}
-\newcommand{\hw}[1]{(0.4+(\H-#1)*0.47)}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\def\H{4.5}
 \foreach \i/\col/\tit in {0/blue!35/{0 Campo},1/blue!28/{1 Control},2/blue!21/{2 Supervisi\'on},3/blue!14/{3 MES},4/blue!8/{4 ERP}} {
-  \pgfmathsetmacro{\ya}{\i*1.1}
-  \pgfmathsetmacro{\yb}{(\i+1)*1.1}
-  \pgfmathsetmacro{\wa}{0.4+(\H-\ya)*0.47}
-  \pgfmathsetmacro{\wb}{0.4+(\H-\yb)*0.47}
+  \pgfmathsetmacro{\ya}{\i*0.9}
+  \pgfmathsetmacro{\yb}{(\i+1)*0.9}
+  \pgfmathsetmacro{\wa}{0.35+(\H-\ya)*0.42}
+  \pgfmathsetmacro{\wb}{0.35+(\H-\yb)*0.42}
   \draw[fill=\col] (-\wa,\ya) -- (\wa,\ya) -- (\wb,\yb) -- (-\wb,\yb) -- cycle;
-  \node[font=\footnotesize\bfseries] at (0,\ya+0.55) {\tit};
+  \node[font=\footnotesize\bfseries] at (0,\ya+0.45) {\tit};
 }
-\node[font=\scriptsize, align=left, anchor=west] at (3.3,0.55) {\textbf{Planta 1:} \tc{planta-sim} 172.28.0.30:5020 --- sensores y actuadores\\ \textbf{Planta 2:} planta del tanque en el PC (:8092) --- serie USB a la Heltec};
-\node[font=\scriptsize, align=left, anchor=west] at (3.3,1.65) {\textbf{Planta 1:} \tc{plc-bombeo} 172.28.0.10:502 --- para la bomba por sobrepresi\'on\\ \textbf{Planta 2:} Heltec V3 --- abre/cierra XV-01 y arranca FAN-01};
-\node[font=\scriptsize, align=left, anchor=west] at (3.3,2.75) {\tc{opcua-py} :4840 y ChirpStack :8081 (traducen) --- Node-RED :1880 declara <<sin datos>>\\ y muestra la alarma};
-\node[font=\scriptsize, align=left, anchor=west] at (3.3,3.85) {Node-RED, pesta\~na Gesti\'on --- reglas R1/R2 y antirrepetici\'on};
-\node[font=\scriptsize, align=left, anchor=west] at (3.3,4.95) {Odoo \tc{172.28.0.60:8069} --- crea y cierra solicitudes};
-\foreach \y/\t in {0.55/{ms},1.65/{ms},2.75/{s},3.85/{min},4.95/{h--d}} {
-  \node[font=\tiny, anchor=east] at (-3.55,\y) {\t};
-}
-\draw[red, dashed, thick] (-3.2,3.3) -- (13.3,3.3);
-\node[font=\tiny, red, anchor=south west] at (10.9,3.3) {zona IT (arriba) / zona OT (abajo)};
+\draw[red, dashed, thick] (-2.4,2.7) -- (2.4,2.7);
+\node[font=\tiny, red, anchor=west] at (2.0,2.9) {IT};
+\node[font=\tiny, red, anchor=west] at (2.0,2.5) {OT};
 \end{tikzpicture}
-\caption{Pir\'amide CIM del sistema (IEC 62264-1). A la izquierda, la escala de tiempo de cada nivel; a la derecha, los elementos de las dos plantas y la decisi\'on que se toma en cada uno. La l\'inea roja separa la zona IT de la zona OT.}
+\caption{Pir\'amide CIM del sistema (IEC 62264-1). La l\'inea roja separa la zona IT (arriba) de la zona OT (abajo).}
 \label{fig:piramide}
-\end{figure*}
+\end{figure}
 \shorthandon{<>}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Nivel 0, campo (ms).} Planta~1: \tc{planta-sim} (172.28.0.30:5020), con los sensores y actuadores de la bomba. Planta~2: la planta del tanque en el PC (:8092), conectada por serie a la Heltec.
+\item \textbf{Nivel 1, control (ms).} Planta~1: \tc{plc-bombeo} (172.28.0.10:502), que para la bomba por sobrepresi\'on. Planta~2: la Heltec V3, que abre y cierra XV-01 y arranca FAN-01.
+\item \textbf{Nivel 2, supervisi\'on (s).} \tc{opcua-py} (:4840) y ChirpStack (:8081) traducen los datos; Node-RED (:1880) declara <<sin datos>> y muestra las alarmas.
+\item \textbf{Nivel 3, MES (min).} Pesta\~na Gesti\'on de Node-RED: reglas R1 y R2 y antirrepetici\'on.
+\item \textbf{Nivel 4, ERP (h--d).} Odoo (172.28.0.60:8069): crea y cierra las solicitudes de mantenimiento.
+\end{itemize}
 
 A continuaci\'on se presenta la configuraci\'on de la planta~1, formada por la planta simulada, un PLC OpenPLC y un servidor OPC UA, y despu\'es la de la planta~2, formada por la planta del tanque, la Heltec V3, la pasarela y ChirpStack.
 
