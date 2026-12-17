@@ -1,7 +1,7 @@
 // Autor: Henry Maldonado - Maestria en Ciencias de la Ingenieria Electrica, Universidad de Cuenca
 // =====================================================================
 //  Nodo del tanque TR-01 - Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262)
-//  Proyecto final - Redes de Comunicacion Industrial - DEET, Universidad de Cuenca
+//  Proyecto final - Redes de Comunicacion Industrial
 //
 //  Papel de la Heltec en la Planta 2 (capa 2, CONTROL; equivale al PLC de la Planta 1):
 //    PLANTA (panel web en el PC)  --serie-->  HELTEC (control)  --LoRaWAN-->  gateway -> ChirpStack -> Node-RED

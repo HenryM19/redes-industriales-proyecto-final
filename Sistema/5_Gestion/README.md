@@ -1,6 +1,6 @@
 # Capa 5 · Gestión (ERP) — Odoo
 
-Proyecto final · Redes de Comunicación Industrial · DEET, Universidad de Cuenca.
+Proyecto final de la asignatura Redes de Comunicación Industrial.
 
 Odoo 17 con la aplicación **Mantenimiento**. Node-RED (capa 3) le crea una solicitud de mantenimiento
 correctiva cuando hay alarma:

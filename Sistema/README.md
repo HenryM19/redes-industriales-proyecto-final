@@ -1,6 +1,6 @@
 # Sistema — Proyecto final de Redes de Comunicación Industrial
 
-DEET · Universidad de Cuenca · MCIE. Estación de bombeo y reserva de agua, sin equipos físicos: la planta
+Proyecto final de la asignatura Redes de Comunicación Industrial. Estación de bombeo y reserva de agua, sin equipos físicos: la planta
 y el PLC son contenedores Docker, organizados por **niveles de la pirámide CIM**.
 
 ```

@@ -168,7 +168,7 @@ def panel_activo(puerto):
     try:
         conexion.request("GET", "/")
         with conexion.getresponse() as respuesta:
-            titulo = "<title>Arquitectura del sistema · Universidad de Cuenca</title>"
+            titulo = "<title>Arquitectura del sistema</title>"
             return respuesta.status == 200 and titulo.encode() in respuesta.read(1024)
     except (HTTPException, OSError):
         return False

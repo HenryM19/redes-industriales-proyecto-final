@@ -1,6 +1,6 @@
 # =====================================================================
 # CAPA 5 · GESTION (ERP) - Proyecto final, Redes de Comunicacion Industrial
-# DEET - Universidad de Cuenca
+# Proyecto final - Redes de Comunicacion Industrial
 #
 # Odoo 17 con la aplicacion Mantenimiento. Recibe de Node-RED (capa 3) las solicitudes
 # de mantenimiento correctivo cuando hay alarma (reglas R1 bomba y R2 tanque).

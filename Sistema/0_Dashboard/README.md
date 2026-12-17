@@ -1,6 +1,6 @@
 # Arquitectura del sistema industrial
 
-Panel local de la Universidad de Cuenca para las plantas EB-01 y TR-01. Solo requiere Python 3.13 y acceso al CLI de Docker para consultar el inventario. El navegador no descarga recursos externos.
+Panel local para las plantas EB-01 y TR-01. Solo requiere Python 3.13 y acceso al CLI de Docker para consultar el inventario. El navegador no descarga recursos externos.
 
 ## Arranque en Windows
 

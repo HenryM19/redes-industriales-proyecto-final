@@ -1,5 +1,5 @@
 # Autor: Henry Maldonado - Maestria en Ciencias de la Ingenieria Electrica, Universidad de Cuenca
-"""Planta 2 TR-01 · DEET, Universidad de Cuenca. Windows 11, Python 3.13 + pyserial.
+"""Planta 2 TR-01. Windows 11, Python 3.13 + pyserial.
 py -3.13 app.py [COM9]  →  http://localhost:8092
 USB 115200 8N1: S,nivel_dc,temp_dc,epoch (1 Hz) y A,xv01,fan01.
 """

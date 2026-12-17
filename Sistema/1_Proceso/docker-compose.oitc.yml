@@ -1,6 +1,6 @@
 # Capa 1 - Proceso (nivel de sensores y actuadores de la pirámide CIM)
 # Proyecto final - Redes de Comunicación Industrial
-# Universidad de Cuenca
+# Proyecto final - Redes de Comunicacion Industrial
 #
 # Qué hay en esta capa:
 #   planta-sim : simula la planta (presión, pulsadores y relés) como un esclavo Modbus TCP.

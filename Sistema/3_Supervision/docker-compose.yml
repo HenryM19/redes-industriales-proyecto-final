@@ -1,6 +1,6 @@
 # =====================================================================
 # CAPA 3 · SUPERVISION (SCADA / HMI) - Proyecto final, Redes de Comunicacion Industrial
-# DEET - Universidad de Cuenca
+# Proyecto final - Redes de Comunicacion Industrial
 #
 # Que hay aqui:
 #   opcua-py        servidor OPC UA. Lee el PLC por Modbus (172.28.0.10:502, HR0/1/4/5)

@@ -2,7 +2,6 @@
 (*
   PROGRAMA DE LA BOMBA - Capa 2 Control (OpenPLC)
   Proyecto final - Redes de Comunicacion Industrial
-  DEET - Universidad de Cuenca
 
   Que hace, en cada ciclo del PLC (50 ms):
     1. LEE de la planta (planta-sim) los pulsadores y la presion.

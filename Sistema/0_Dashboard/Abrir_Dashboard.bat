@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title Dashboard industrial - Universidad de Cuenca
+title Dashboard industrial
 pushd "%~dp0" || (echo No se pudo abrir la carpeta del panel. & pause & exit /b 1)
 py -3.13 app.py --abrir %*
 set "resultado=%errorlevel%"

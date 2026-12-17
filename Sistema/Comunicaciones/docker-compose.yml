@@ -1,6 +1,6 @@
 # =====================================================================
 # COMUNICACIONES (LoRaWAN) - Proyecto final, Redes de Comunicacion Industrial
-# DEET - Universidad de Cuenca
+# Proyecto final - Redes de Comunicacion Industrial
 #
 # La pila de ChirpStack (servidor, gateway-bridge, mosquitto, postgres, redis) NO se copia aqui:
 # ya existe y esta en ..\..\ChirpStack (sin datos ni claves).

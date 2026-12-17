@@ -1,6 +1,6 @@
 # Capa 1 · Proceso — planta simulada
 
-Proyecto final · Redes de Comunicación Industrial · DEET, Universidad de Cuenca.
+Proyecto final de la asignatura Redes de Comunicación Industrial.
 
 Estación de bombeo simulada en un contenedor (`planta-sim`). Es el equipo de campo: **esclavo Modbus TCP**
 (no decide nada; el PLC de la capa 2 lo lee y le escribe) y, sobre la misma memoria, un **panel web** donde

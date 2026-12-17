@@ -1,6 +1,6 @@
 # Capa 2 - Control (nivel de PLC de la pirámide CIM)
 # Proyecto final - Redes de Comunicación Industrial
-# Departamento de Ingeniería Eléctrica, Electrónica y Telecomunicaciones (DEET), Universidad de Cuenca
+# Proyecto final - Redes de Comunicacion Industrial
 #
 # Qué hay en esta capa:
 #   plc-bombeo : PLC (OpenPLC) que ejecuta la lógica de la bomba.

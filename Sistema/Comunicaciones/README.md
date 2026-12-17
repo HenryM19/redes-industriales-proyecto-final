@@ -1,6 +1,6 @@
 # Comunicaciones · LoRaWAN (ChirpStack, nodo y gateway reales)
 
-Proyecto final · Redes de Comunicación Industrial · DEET, Universidad de Cuenca.
+Proyecto final de la asignatura Redes de Comunicación Industrial.
 
 Camino de radio del tanque TR-01: **nodo → LoRaWAN → gateway Microchip → ChirpStack → MQTT → Node-RED**.
 

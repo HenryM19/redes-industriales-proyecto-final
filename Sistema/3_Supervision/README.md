@@ -1,6 +1,6 @@
 # Capa 3 · Supervisión (SCADA / HMI)
 
-Proyecto final · Redes de Comunicación Industrial · DEET, Universidad de Cuenca.
+Proyecto final de la asignatura Redes de Comunicación Industrial.
 
 ## Qué hace esta capa
 

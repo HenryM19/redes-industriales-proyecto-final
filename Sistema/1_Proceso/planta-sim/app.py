@@ -1,5 +1,5 @@
 # Autor: Henry Maldonado - Maestria en Ciencias de la Ingenieria Electrica, Universidad de Cuenca
-"""Planta simulada (capa 1 - Proceso). DEET - Universidad de Cuenca.
+"""Planta simulada (capa 1 - Proceso).
 
 Un solo programa con dos caras sobre la MISMA memoria de registros:
   - Servidor Modbus TCP (puerto 5020): lo que ve el PLC. El PLC lee pulsadores y presion

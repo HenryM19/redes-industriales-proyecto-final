@@ -1,6 +1,6 @@
 # Capa 4 · Planificación (MES)
 
-Proyecto final · Redes de Comunicación Industrial · DEET, Universidad de Cuenca.
+Proyecto final de la asignatura Redes de Comunicación Industrial.
 
 En la pirámide CIM de la guía del proyecto (IEC 62264-1), el nivel 3 (MES, escala de minutos) **no es un
 producto aparte**: lo cumple la pestaña **«Gestión» de Node-RED**. Esa pestaña aplica las reglas R1 (alarma de
