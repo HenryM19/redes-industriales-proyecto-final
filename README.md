@@ -12,6 +12,50 @@ Pirámide CIM de dos plantas con dos caminos de comunicación hacia el mismo tab
 
 Las dos plantas son software; reales son la Heltec V3, la pasarela y la radio. Detalle, resultados y evidencias: `Informe/PF_Maldonado.pdf`.
 
+## Arquitectura
+
+Dos caminos de datos hacia un mismo tablero y un mismo ERP. Línea discontinua: planta simulada por software; recuadro grueso: equipo físico real.
+
+```mermaid
+flowchart LR
+  subgraph P1["Planta 1: bombeo EB-01 (camino cableado)"]
+    PS["planta-sim<br/>172.28.0.30"] <-->|"Modbus TCP 5020"| PLC["plc-bombeo (OpenPLC)<br/>172.28.0.10"]
+    PLC <-->|"Modbus TCP 502"| UA["opcua-py<br/>servidor OPC UA"]
+  end
+  subgraph P2["Planta 2: tanque TR-01 (camino de radio)"]
+    PT["planta-tanque (PC)<br/>:8092"] <-->|"serie USB 115200 8N1"| HE["Heltec V3 (real)<br/>control"]
+    HE -->|"LoRaWAN US915 sub-banda 1"| GW["Pasarela Microchip (real)<br/>192.168.10.71"]
+    GW -->|"UDP 1700"| CS["ChirpStack + Mosquitto<br/>:8081 / :1884"]
+  end
+  UA -->|"OPC UA 4840 (PC 4950)"| NR["Node-RED<br/>tablero unico :1880"]
+  CS -->|"MQTT 1884"| NR
+  NR -->|"HTTP JSON-RPC"| OD["Odoo 17<br/>:8069"]
+  style PS stroke-dasharray: 5 5
+  style PT stroke-dasharray: 5 5
+  style HE stroke-width:3px
+  style GW stroke-width:3px
+```
+
+Pirámide CIM (IEC 62264-1):
+
+| Nivel | Planta 1 | Planta 2 |
+|---|---|---|
+| 4 ERP | Odoo (solicitudes de mantenimiento) | Odoo |
+| 3 MES | Node-RED, pestaña Gestión (reglas R1/R2) | Node-RED, pestaña Gestión |
+| 2 Supervisión | `opcua-py` + Node-RED | ChirpStack + Node-RED |
+| 1 Control | `plc-bombeo` (OpenPLC) | Heltec V3 |
+| 0 Campo | `planta-sim` | planta del tanque (Python) |
+
+## Plantas simuladas
+
+| Planta 1: estación de bombeo (`planta-sim`, :8091) | Planta 2: tanque y temperatura (`planta-tanque`, :8092) |
+|---|---|
+| ![Planta 1](docs/img/panel_planta_bombeo.png) | ![Planta 2](docs/img/panel_planta_tanque.png) |
+
+Tablero único de Node-RED con los dos sistemas en línea:
+
+![Tablero](docs/img/tablero_dos_sistemas.png)
+
 ## Contenido
 
 ```
