@@ -37,7 +37,7 @@
       "id":"opcua-explorer", "titulo":"Explorador OPC UA", "nombre":"Explorador OPC UA (editor y cliente)",
       "nivel":"2", "planta":1, "icono":"explorador", "tipo":"Docker",
       "contenedores":["opcua-explorer"], "ip":"172.28.0.22", "resumen":"OPC UA · HTTP",
-      "protocolos":["HTTP · servidor en 8600", "OPC UA · cliente del puente"],
+      "protocolos":["HTTP · servidor en 8600", "OPC UA · cliente del puente", "Para conectarse, elegir «opcua-py» o escribir opc.tcp://172.28.0.21:4840/lab/ (no localhost:4950: ese puerto es solo para UaExpert desde el PC)"],
       "enlaces":{"Web":"http://localhost:8600"}, "pruebas":[["http",8600]]
     },
     {

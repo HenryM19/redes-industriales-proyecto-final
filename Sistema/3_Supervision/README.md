@@ -19,7 +19,7 @@ ChirpStack (MQTT :1884) ──────────────────�
 
 | Contenedor | IP en planta-net | Puerto PC → contenedor | Para qué |
 |---|---|---|---|
-| `opcua-py` | 172.28.0.21 | 4950 → 4840 | Servidor OPC UA: lee HR0/1/4/5 del PLC cada 0,5 s y publica el objeto `Bombeo` (solo lectura) |
+| `opcua-py` | 172.28.0.21 | 4950 → 4840 | Servidor OPC UA: lee HR0/1/4/5 del PLC cada 1 s y publica el objeto `Bombeo` (solo lectura) |
 | `opcua-explorer` | 172.28.0.22 | 8600 → 8600 | Editor web de `opcua-py` y cliente OPC UA |
 | `node-red` | 172.28.0.52 | 1880 → 1880 | Tablero «Planta» y reglas hacia Odoo |
 

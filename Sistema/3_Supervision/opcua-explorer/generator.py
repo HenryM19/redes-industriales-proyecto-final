@@ -281,9 +281,17 @@ def generate(model: dict[str, Any]) -> dict[str, Any]:
               "        return None   # clave incorrecta",
               "", ""]
     if uses_modbus:
-        L += ["_modbus = {}",
+        L += ["# Pasarela Modbus -> OPC UA. Este servidor no tiene datos propios: en cada ciclo lee los registros del PLC",
+              "# por Modbus TCP (puerto 502) y los copia a las variables OPC UA del objeto Bombeo. Asi UaExpert, Node-RED y",
+              "# el Explorador ven al PLC sin hablar Modbus.",
+              "# _modbus guarda una conexion abierta por (host, puerto) para no reconectar en cada lectura.",
+              "_modbus = {}",
               "",
               "",
+              "# host, puerto: donde esta el PLC; unit: id del esclavo Modbus; funcion: metodo de pymodbus (read_holding_registers...);",
+              "# direccion: direccion Modbus base 0; escala: factor que multiplica el registro; bits: True si es bobina o entrada discreta.",
+              "# Devuelve None si la lectura falla: entonces main() NO escribe y la variable OPC UA conserva su valor anterior. Por eso,",
+              "# con el PLC caido, UaExpert sigue en Good con el dato congelado y solo envejece la marca de tiempo de origen.",
               "def leer_modbus(host, puerto, unit, funcion, direccion, escala, bits):",
               '    """Pasarela: lee un registro o bit Modbus TCP y lo entrega como valor OPC UA (None si el esclavo no responde)."""',
               "    try:",
@@ -310,7 +318,9 @@ def generate(model: dict[str, Any]) -> dict[str, Any]:
               '    """Lectura Modbus en un hilo aparte: si el PLC no responde, la espera (timeout) no bloquea al servidor OPC UA."""',
               "    return await asyncio.to_thread(leer_modbus, *args)",
               "", ""]
-    L += ["async def main():"]
+    L += ["# Programa principal: crea el servidor OPC UA, declara el espacio de direcciones (objetos y variables)",
+          "# y entra en un bucle que, en cada ciclo, lee el PLC y actualiza las variables.",
+          "async def main():"]
     s0 = len(L) + 1
     L += ["    srv = Server(" + ("user_manager=Usuarios()" if seg["usuarios"] else "") + ")",
           "    await srv.init()",
@@ -376,6 +386,7 @@ def generate(model: dict[str, Any]) -> dict[str, Any]:
     dt = srv["ciclo_ms"] / 1000
     L += ["",
           "    t = 0.0   # segundos desde el arranque",
+          "    # El servidor atiende a los clientes OPC UA mientras dura este bloque; el bucle de abajo refresca los valores.",
           "    async with srv:",
           "        while True:"]
     if sims:

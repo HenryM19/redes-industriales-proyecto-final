@@ -12,9 +12,17 @@ from asyncua import Server, ua
 from pymodbus.client import ModbusTcpClient
 
 
+# Pasarela Modbus -> OPC UA. Este servidor no tiene datos propios: en cada ciclo lee los registros del PLC
+# por Modbus TCP (puerto 502) y los copia a las variables OPC UA del objeto Bombeo. Asi UaExpert, Node-RED y
+# el Explorador ven al PLC sin hablar Modbus.
+# _modbus guarda una conexion abierta por (host, puerto) para no reconectar en cada lectura.
 _modbus = {}
 
 
+# host, puerto: donde esta el PLC; unit: id del esclavo Modbus; funcion: metodo de pymodbus (read_holding_registers...);
+# direccion: direccion Modbus base 0; escala: factor que multiplica el registro; bits: True si es bobina o entrada discreta.
+# Devuelve None si la lectura falla: entonces main() NO escribe y la variable OPC UA conserva su valor anterior. Por eso,
+# con el PLC caido, UaExpert sigue en Good con el dato congelado y solo envejece la marca de tiempo de origen.
 def leer_modbus(host, puerto, unit, funcion, direccion, escala, bits):
     """Pasarela: lee un registro o bit Modbus TCP y lo entrega como valor OPC UA (None si el esclavo no responde)."""
     try:
@@ -37,10 +45,12 @@ def leer_modbus(host, puerto, unit, funcion, direccion, escala, bits):
         return None
 
 
+# Programa principal: crea el servidor OPC UA, declara el espacio de direcciones (objeto Bombeo y sus variables)
+# y entra en un bucle que, cada 1 s, lee cuatro registros del PLC y actualiza las variables.
 async def main():
     srv = Server()
     await srv.init()
-    srv.set_endpoint('opc.tcp://0.0.0.0:4840/lab/')
+    srv.set_endpoint('opc.tcp://0.0.0.0:4840/lab/')   # escucha en el 4840 del contenedor; el PC lo ve en el 4950
     srv.set_server_name('Lab OPC UA Python')
     await srv.set_application_uri('urn:ot-lab:opcua-py')   # debe coincidir con el certificado del servidor
     ns = await srv.register_namespace('http://lab.local')   # índice 2: el primero tras los de la norma
@@ -56,9 +66,11 @@ async def main():
     bombeo_alarma = await bombeo.add_variable(f"ns={ns};s=Bombeo.Alarma", f"{ns}:Alarma", 0, ua.VariantType.UInt16)
 
     t = 0.0   # segundos desde el arranque
+    # El servidor atiende a los clientes OPC UA mientras dura este bloque; el bucle de abajo refresca los valores.
     async with srv:
         while True:
             # simulación y pasarela: un valor nuevo cada 1000 ms
+            # Correspondencia: HR1 -> Bomba, HR0 -> Presion (cuentas 0-1023), HR4 -> Orden, HR5 -> Alarma
             _v = leer_modbus('172.28.0.10', 502, 1, 'read_holding_registers', 1, 1, False)   # pasarela Modbus: HR 1 de 172.28.0.10:502
             if _v is not None:
                 await bombeo_bomba.write_value(ua.Variant(round(_v), ua.VariantType.UInt16))
