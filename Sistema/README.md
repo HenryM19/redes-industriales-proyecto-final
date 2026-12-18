@@ -21,7 +21,7 @@ Cada carpeta numerada es un nivel de la pirámide, de abajo hacia arriba:
 | `Comunicaciones` | 1–2 | El camino LoRaWAN: firmware de la Heltec V3 (control del tanque), decodificador de ChirpStack |
 | `3_Supervision` | 2 Supervisión | Servidor OPC UA (`opcua-py`), su editor y Node-RED (tablero y reglas) |
 | `4_Planificacion` | 3 MES | Sin contenedores: lo cumple la pestaña Gestión de Node-RED |
-| `5_Gestion` | 4 ERP | Odoo 17 con la aplicación Mantenimiento |
+| `5_ERP` | 4 ERP | Odoo 17 con la aplicación Mantenimiento |
 | `0_Dashboard` | — | Panel local que muestra la arquitectura y el estado de los componentes |
 
 El dato de la planta 1 recorre `planta-sim → plc-bombeo → opcua-py → node-red → odoo` (Modbus TCP, Modbus TCP, OPC UA, JSON-RPC). El de la planta 2 recorre `planta del tanque → Heltec V3 → pasarela → ChirpStack → node-red → odoo` (serie, LoRaWAN, UDP/MQTT, JSON-RPC).
@@ -61,7 +61,7 @@ Los contenedores se comunican en la red Docker `planta-net` (172.28.0.0/24), que
 
 ```powershell
 .\levantar_todo.ps1                # levanta las capas en orden (1, 2, 3, 5 y ChirpStack)
-py -3.13 5_Gestion\odoo_setup.py   # solo la primera vez: crea la base «banco» y los equipos
+py -3.13 5_ERP\odoo_setup.py   # solo la primera vez: crea la base «banco» y los equipos
 .\levantar_todo.ps1 -Detener       # detiene todo (conserva red, volúmenes y datos)
 ```
 

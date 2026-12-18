@@ -62,7 +62,7 @@ Tablero único de Node-RED con los dos sistemas en línea:
 
 ```
 Informe/       informe IEEE (PDF y fuente LaTeX), figuras, anexos y capturas de tráfico
-Sistema/       0_Dashboard · 1_Proceso · 2_Control · 3_Supervision · 4_Planificacion · 5_Gestion · Comunicaciones
+Sistema/       0_Dashboard · 1_Proceso · 2_Control · 3_Supervision · 4_Planificacion · 5_ERP · Comunicaciones
 ChirpStack/    pila LoRaWAN (ChirpStack, Mosquitto, PostgreSQL, relevo de la pasarela) sin datos ni claves
 ```
 
@@ -80,11 +80,11 @@ Cada carpeta de `Sistema/` tiene su propio README. Resumen de arquitectura y pue
 **No hay contraseñas ni claves en el repositorio.** Cree usted los archivos `.env` y `credenciales.h` a partir de los `*.example`.
 
 1. **Contraseñas locales.** Copie cada `.env.example` a `.env` y complete con valores propios:
-   `ChirpStack/.env`, `Sistema/3_Supervision/.env`, `Sistema/5_Gestion/.env`.
+   `ChirpStack/.env`, `Sistema/3_Supervision/.env`, `Sistema/5_ERP/.env`.
    (Las claves de ChirpStack se generan con `openssl rand -base64 32`; ver `ChirpStack/configuration/chirpstack/chirpstack.toml`, campo `secret`.)
-2. **Planta 1 y capas superiores:** desde `Sistema/`, `./levantar_todo.ps1` (levanta 1_Proceso, 2_Control, 3_Supervision, 5_Gestion y ChirpStack en orden; `-Detener` los detiene).
+2. **Planta 1 y capas superiores:** desde `Sistema/`, `./levantar_todo.ps1` (levanta 1_Proceso, 2_Control, 3_Supervision, 5_ERP y ChirpStack en orden; `-Detener` los detiene).
 3. **PLC (primera vez):** en la web de OpenPLC (http://localhost:8085) cree su usuario, agregue el Slave Device `planta-sim` (172.28.0.30:5020) y suba `Sistema/2_Control/programa_bomba.st`. Detalle en `Sistema/2_Control/README.md`.
-4. **Odoo (primera vez):** `py -3.13 Sistema/5_Gestion/odoo_setup.py` (crea la base `banco` y los equipos EB-01 y TR-01; requiere `ODOO_MASTER_PASSWORD` en el entorno).
+4. **Odoo (primera vez):** `py -3.13 Sistema/5_ERP/odoo_setup.py` (crea la base `banco` y los equipos EB-01 y TR-01; requiere `ODOO_MASTER_PASSWORD` en el entorno).
 5. **Planta 2:**
    - Gateway: apunte su servidor de paquetes a la IP del PC (puerto UDP 1700); la configuración del gateway no se modifica desde este repositorio.
    - ChirpStack (http://localhost:8081): registre el gateway, cree el perfil de dispositivo `heltec-v3-otaa-us915` (región US915, sub-banda 1, OTAA) con el decodificador `Sistema/Comunicaciones/decoder_planta.js` en la pestaña *Codec*, y un dispositivo con sus propios DevEUI y AppKey.

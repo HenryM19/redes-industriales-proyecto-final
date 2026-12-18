@@ -66,7 +66,7 @@ services:
       ODOO_DB: "banco"
       ODOO_USER: "${ODOO_USER:-admin}"
       ODOO_PASS: "${ODOO_PASS:?defina ODOO_PASS en el archivo .env}"
-      EQUIPO_BOMBA_ID: "1"               # ids que imprime 5_Gestion/odoo_setup.py
+      EQUIPO_BOMBA_ID: "1"               # ids que imprime 5_ERP/odoo_setup.py
       EQUIPO_TANQUE_ID: "2"
     extra_hosts:
       - "host.docker.internal:host-gateway"   # para llegar al mosquitto de ChirpStack publicado en el PC (1884)

@@ -9,7 +9,7 @@
    1_Proceso      crea la red planta-net y la planta simulada (Modbus + panel)
    2_Control      PLC OpenPLC (lee la planta y publica en su puerto 502)
    3_Supervision  OPC UA (opcua-py, opcua-explorer) y Node-RED
-   5_Gestion      Odoo + PostgreSQL (primera vez: py -3.13 5_Gestion\odoo_setup.py)
+   5_ERP      Odoo + PostgreSQL (primera vez: py -3.13 5_ERP\odoo_setup.py)
    ChirpStack     pila LoRaWAN de ..\ChirpStack (broker MQTT en el puerto 1884)
    Comunicaciones nodo del tanque simulado
 
@@ -23,7 +23,7 @@ $capas = @(
     @{ Nombre = "1_Proceso";      Compose = "$raiz\1_Proceso\docker-compose.yml" },
     @{ Nombre = "2_Control";      Compose = "$raiz\2_Control\docker-compose.yml" },
     @{ Nombre = "3_Supervision";  Compose = "$raiz\3_Supervision\docker-compose.yml" },
-    @{ Nombre = "5_Gestion";      Compose = "$raiz\5_Gestion\docker-compose.yml" },
+    @{ Nombre = "5_ERP";      Compose = "$raiz\5_ERP\docker-compose.yml" },
     @{ Nombre = "ChirpStack";     Compose = $chirp }
 )
 # LoRaWAN es hardware real (nodo + gateway): el nodo simulado de Comunicaciones no se levanta aqui.
